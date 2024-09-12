@@ -1,0 +1,245 @@
+<html><head><base href="https://webcreationengine.com/"><title>Advanced Audio Steganography with Dark Mode</title>
+<style>
+  :root {
+    --bg-color: #f0f0f0;
+    --container-bg: white;
+    --text-color: black;
+    --button-bg: #4CAF50;
+    --button-hover: #45a049;
+  }
+  
+  body.dark-mode {
+    --bg-color: #121212;
+    --container-bg: #1e1e1e;
+    --text-color: #e0e0e0;
+    --button-bg: #388E3C;
+    --button-hover: #2E7D32;
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--bg-color);
+    padding: 20px;
+    color: var(--text-color);
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .container {
+    background-color: var(--container-bg);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    text-align: center;
+    max-width: 800px;
+    width: 100%;
+    transition: background-color 0.3s;
+  }
+  button {
+    margin: 10px;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: var(--button-bg);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+  }
+  button:hover {
+    background-color: var(--button-hover);
+  }
+  input[type="file"] {
+    margin: 10px 0;
+  }
+  #status {
+    margin-top: 20px;
+    font-weight: bold;
+  }
+  #preview {
+    max-width: 100%;
+    max-height: 300px;
+    margin-top: 20px;
+  }
+  #darkModeToggle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 5px 10px;
+    font-size: 14px;
+    background-color: var(--button-bg);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  #darkModeToggle:hover {
+    background-color: var(--button-hover);
+  }
+</style>
+</head>
+<body>
+<button id="darkModeToggle">Toggle Dark Mode</button>
+<div class="container">
+  <h1>Advanced Audio Steganography</h1>
+  <p>Embed an audio file into an image while preserving image quality.</p>
+  
+  <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+  <input type="file" id="audioInput" accept="audio/*">
+  <button onclick="encodeAudio()">Encode Audio into Image</button>
+  
+  <br><br>
+  
+  <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()">
+  <button onclick="decodeAudio()">Decode Audio from Image</button>
+  
+  <div id="status"></div>
+  
+  <audio id="audioPlayer" controls style="display:none; margin-top: 20px;"></audio>
+  <img id="preview" style="display:none;">
+</div>
+
+<script>
+const statusElement = document.getElementById('status');
+const previewElement = document.getElementById('preview');
+const darkModeToggle = document.getElementById('darkModeToggle');
+
+darkModeToggle.addEventListener('click', () => {
+  document.body.classList.toggle('dark-mode');
+});
+
+function previewImage() {
+  const file = document.getElementById('imageInput').files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      previewElement.src = e.target.result;
+      previewElement.style.display = 'block';
+    }
+    reader.readAsDataURL(file);
+  }
+}
+
+function previewStego() {
+  const file = document.getElementById('stegoInput').files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      previewElement.src = e.target.result;
+      previewElement.style.display = 'block';
+    }
+    reader.readAsDataURL(file);
+  }
+}
+
+async function encodeAudio() {
+  const imageFile = document.getElementById('imageInput').files[0];
+  const audioFile = document.getElementById('audioInput').files[0];
+  
+  if (!imageFile || !audioFile) {
+    statusElement.textContent = 'Please select both an image and an audio file.';
+    return;
+  }
+  
+  try {
+    const imageArrayBuffer = await imageFile.arrayBuffer();
+    const audioArrayBuffer = await audioFile.arrayBuffer();
+    
+    const image = await createImageBitmap(new Blob([imageArrayBuffer]));
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Calculate new dimensions to fit audio data
+    const audioDataSize = audioArrayBuffer.byteLength;
+    const pixelsNeeded = Math.ceil(audioDataSize / 3) + 1; // +1 for storing audio length
+    const newWidth = Math.ceil(Math.sqrt(image.width * image.height + pixelsNeeded));
+    const newHeight = newWidth;
+    
+    canvas.width = newWidth;
+    canvas.height = newHeight;
+    
+    // Draw and scale the original image
+    ctx.drawImage(image, 0, 0, image.width, image.height, 0, 0, newWidth, newHeight);
+    
+    // Embed audio data
+    const imageData = ctx.getImageData(0, 0, newWidth, newHeight);
+    const data = imageData.data;
+    
+    // Store audio length in the first pixel
+    data[0] = (audioDataSize >> 16) & 255;
+    data[1] = (audioDataSize >> 8) & 255;
+    data[2] = audioDataSize & 255;
+    
+    // Embed audio data
+    for (let i = 0; i < audioDataSize; i++) {
+      const offset = (i + 1) * 4; // +1 to skip the first pixel
+      data[offset + (i % 3)] = new Uint8Array(audioArrayBuffer)[i];
+    }
+    
+    ctx.putImageData(imageData, 0, 0);
+    
+    // Create and download the stego image
+    canvas.toBlob((blob) => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'stego_image.png';
+      a.click();
+      URL.revokeObjectURL(url);
+    }, 'image/png');
+    
+    statusElement.textContent = 'Audio encoded into image successfully!';
+  } catch (error) {
+    statusElement.textContent = 'Error encoding audio: ' + error.message;
+  }
+}
+
+async function decodeAudio() {
+  const stegoFile = document.getElementById('stegoInput').files[0];
+  
+  if (!stegoFile) {
+    statusElement.textContent = 'Please select a stego image file.';
+    return;
+  }
+  
+  try {
+    const image = await createImageBitmap(stegoFile);
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    ctx.drawImage(image, 0, 0);
+    
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = imageData.data;
+    
+    // Extract audio length from the first pixel
+    const audioLength = (data[0] << 16) | (data[1] << 8) | data[2];
+    
+    // Extract audio data
+    const audioData = new Uint8Array(audioLength);
+    for (let i = 0; i < audioLength; i++) {
+      const offset = (i + 1) * 4; // +1 to skip the first pixel
+      audioData[i] = data[offset + (i % 3)];
+    }
+    
+    // Create audio blob and play
+    const audioBlob = new Blob([audioData], { type: 'audio/mp3' });
+    const audioUrl = URL.createObjectURL(audioBlob);
+    const audioPlayer = document.getElementById('audioPlayer');
+    audioPlayer.src = audioUrl;
+    audioPlayer.style.display = 'block';
+    
+    statusElement.textContent = 'Audio decoded successfully!';
+  } catch (error) {
+    statusElement.textContent = 'Error decoding audio: ' + error.message;
+  }
+}
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body></html>
