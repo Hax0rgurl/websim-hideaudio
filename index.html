@@ -6,6 +6,9 @@
     --text-color: black;
     --button-bg: #4CAF50;
     --button-hover: #45a049;
+    --muted: #666;
+    --accent: #1976d2;
+    --border: #ddd;
   }
   
   body.dark-mode {
@@ -14,6 +17,9 @@
     --text-color: #e0e0e0;
     --button-bg: #388E3C;
     --button-hover: #2E7D32;
+    --muted: #9aa0a6;
+    --accent: #64b5f6;
+    --border: #333;
   }
 
   body {
@@ -81,6 +87,78 @@
   #darkModeToggle:hover {
     background-color: var(--button-hover);
   }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 800px) {
+    .row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .hint {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .bar {
+    width: 100%;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.2s ease;
+  }
+  .inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .secondary {
+    background-color: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--border);
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .preview-wrap {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 900px) {
+    .preview-wrap {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .canvas-frame {
+    background: var(--bg-color);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .label {
+    font-weight: bold;
+    margin-bottom: 6px;
+    text-align: left;
+  }
+  a.download {
+    text-decoration: none;
+  }
 </style>
 </head>
 <body>
@@ -88,53 +166,257 @@
 <div class="container">
   <h1>Advanced Audio Steganography</h1>
   <p>Embed an audio file into an image while preserving image quality.</p>
-  
-  <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
-  <input type="file" id="audioInput" accept="audio/*">
-  <button onclick="encodeAudio()">Encode Audio into Image</button>
-  
-  <br><br>
-  
-  <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()">
-  <button onclick="decodeAudio()">Decode Audio from Image</button>
-  
+
+  <div class="row">
+    <div>
+      <div class="label">Cover Image</div>
+      <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+      <div id="imageInfo" class="hint"></div>
+      <div id="capacityWrap" class="hint" style="display:none;">
+        Capacity preview:
+        <div class="bar"><span id="capacityBar"></span></div>
+        <div class="inline">
+          <span id="capacityText" class="pill"></span>
+          <span id="scaleText" class="pill"></span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="label">Audio to Hide</div>
+      <input type="file" id="audioInput" accept="audio/*" onchange="updateCapacityUI()">
+      <div id="audioInfo" class="hint"></div>
+    </div>
+  </div>
+
+  <div class="inline">
+    <button onclick="encodeAudio()">Encode Audio into Image</button>
+    <button class="secondary" id="downloadStegoBtn" style="display:none;">Download Stego Image</button>
+  </div>
+
+  <br>
+
+  <div class="row">
+    <div>
+      <div class="label">Stego Image (to decode)</div>
+      <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()">
+    </div>
+    <div class="inline">
+      <button onclick="decodeAudio()">Decode Audio from Image</button>
+      <a id="downloadDecodedBtn" class="download">
+        <button class="secondary" type="button" style="display:none;">Download Decoded Audio</button>
+      </a>
+    </div>
+  </div>
+
   <div id="status"></div>
-  
+
+  <div class="preview-wrap" style="margin-top:16px;">
+    <div>
+      <div class="label">Image Preview</div>
+      <div class="canvas-frame">
+        <img id="preview" style="display:none; max-width:100%; max-height:300px;">
+      </div>
+    </div>
+    <div>
+      <div class="label">Stego Preview</div>
+      <div class="canvas-frame">
+        <img id="stegoPreview" style="display:none; max-width:100%; max-height:300px;">
+      </div>
+    </div>
+  </div>
+
   <audio id="audioPlayer" controls style="display:none; margin-top: 20px;"></audio>
-  <img id="preview" style="display:none;">
 </div>
 
 <script>
 const statusElement = document.getElementById('status');
 const previewElement = document.getElementById('preview');
+const stegoPreviewElement = document.getElementById('stegoPreview');
 const darkModeToggle = document.getElementById('darkModeToggle');
+const capacityWrap = document.getElementById('capacityWrap');
+const capacityBar = document.getElementById('capacityBar');
+const capacityText = document.getElementById('capacityText');
+const scaleText = document.getElementById('scaleText');
+const imageInfo = document.getElementById('imageInfo');
+const audioInfo = document.getElementById('audioInfo');
+const downloadStegoBtn = document.getElementById('downloadStegoBtn');
+const downloadDecodedBtn = document.getElementById('downloadDecodedBtn');
+const downloadDecodedAnchor = document.getElementById('downloadDecodedBtn').parentElement;
 
 darkModeToggle.addEventListener('click', () => {
   document.body.classList.toggle('dark-mode');
+  localStorage.setItem('astg-theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
 });
+
+// Persist theme
+(function() {
+  const pref = localStorage.getItem('astg-theme');
+  if (pref === 'dark') document.body.classList.add('dark-mode');
+})();
+
+function prettyBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  const units = ['KB','MB','GB','TB'];
+  let i = -1;
+  do { bytes /= 1024; i++; } while (bytes >= 1024 && i < units.length - 1);
+  return bytes.toFixed(2) + ' ' + units[i];
+}
+
+function getImageDimsFromFile(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
 
 function previewImage() {
   const file = document.getElementById('imageInput').files[0];
   if (file) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      previewElement.src = e.target.result;
-      previewElement.style.display = 'block';
-    }
-    reader.readAsDataURL(file);
+    const url = URL.createObjectURL(file);
+    previewElement.src = url;
+    previewElement.style.display = 'block';
+    getImageDimsFromFile(file).then(({width, height}) => {
+      imageInfo.textContent = `Original size: ${width}×${height}`;
+      updateCapacityUI();
+    }).catch(() => {
+      imageInfo.textContent = '';
+    });
   }
 }
 
 function previewStego() {
   const file = document.getElementById('stegoInput').files[0];
   if (file) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      previewElement.src = e.target.result;
-      previewElement.style.display = 'block';
-    }
-    reader.readAsDataURL(file);
+    const url = URL.createObjectURL(file);
+    stegoPreviewElement.src = url;
+    stegoPreviewElement.style.display = 'block';
   }
+}
+
+function updateCapacityUI() {
+  const imageFile = document.getElementById('imageInput').files[0];
+  const audioFile = document.getElementById('audioInput').files[0];
+  if (!imageFile) {
+    capacityWrap.style.display = 'none';
+    audioInfo.textContent = audioFile ? `Audio size: ${prettyBytes(audioFile.size)}` : '';
+    return;
+  }
+  getImageDimsFromFile(imageFile).then(({width, height}) => {
+    const origPixels = width * height;
+    const audioSize = audioFile ? audioFile.size : 0;
+
+    // Header layout:
+    // 4 bytes magic + 4 bytes len + 1 byte mimeLen + mime + 1 byte nameLen + name
+    // We'll cap each string length to 255 bytes (UTF-8)
+    let mime = audioFile && audioFile.type ? audioFile.type : 'application/octet-stream';
+    let name = audioFile ? (audioFile.name || 'audio') : '';
+    // Approx header calc without TextEncoder if missing:
+    const enc = new TextEncoder();
+    const mimeBytes = enc.encode(mime);
+    const nameBytes = enc.encode(name);
+    const headerBytes = 4 + 4 + 1 + Math.min(255, mimeBytes.length) + 1 + Math.min(255, nameBytes.length);
+
+    const totalBytes = headerBytes + audioSize;
+    const bytesPerPixel = 3; // Using R,G,B full bytes
+    const pixelsNeeded = Math.ceil(totalBytes / bytesPerPixel);
+
+    const scale = Math.sqrt((origPixels + pixelsNeeded) / origPixels);
+    const newPixels = Math.ceil(width * scale) * Math.ceil(height * scale);
+    const capacityBytes = Math.floor(newPixels * bytesPerPixel);
+
+    capacityWrap.style.display = 'block';
+    capacityText.textContent = `Capacity after scale: ${prettyBytes(capacityBytes)}`;
+    scaleText.textContent = `Scale factor: ${scale.toFixed(3)}x`;
+
+    if (audioFile) {
+      audioInfo.textContent = `Audio: ${audioFile.name} (${mime}) • ${prettyBytes(audioFile.size)}`;
+      const usedPct = Math.min(100, (totalBytes / capacityBytes) * 100);
+      capacityBar.style.width = usedPct.toFixed(1) + '%';
+    } else {
+      audioInfo.textContent = '';
+      capacityBar.style.width = '0%';
+    }
+  });
+}
+
+function drawScaledImageToCover(canvas, imageBitmap, scale) {
+  const w = Math.ceil(imageBitmap.width * scale);
+  const h = Math.ceil(imageBitmap.height * scale);
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(imageBitmap, 0, 0, imageBitmap.width, imageBitmap.height, 0, 0, w, h);
+  return { w, h };
+}
+
+function writeBytesIntoImageDataRGB(imageData, bytes) {
+  const data = imageData.data;
+  const totalRGBSlots = Math.floor(data.length / 4) * 3;
+  if (bytes.length > totalRGBSlots) {
+    throw new Error('Insufficient capacity to embed data.');
+  }
+  const view = data;
+  let di = 0; // index into data
+  for (let i = 0; i < bytes.length; i++) {
+    const pixelIndex = Math.floor(i / 3);
+    const channelIndex = i % 3; // 0:R, 1:G, 2:B
+    di = pixelIndex * 4 + channelIndex;
+    view[di] = bytes[i];
+  }
+}
+
+function readBytesFromImageDataRGB(imageData, length) {
+  const data = imageData.data;
+  const totalRGBSlots = Math.floor(data.length / 4) * 3;
+  if (length > totalRGBSlots) {
+    throw new Error('Requested length exceeds image RGB capacity.');
+  }
+  const out = new Uint8Array(length);
+  for (let i = 0; i < length; i++) {
+    const pixelIndex = Math.floor(i / 3);
+    const channelIndex = i % 3;
+    const di = pixelIndex * 4 + channelIndex;
+    out[i] = data[di];
+  }
+  return out;
+}
+
+function buildHeader(audioBytesLength, mime, filename) {
+  const enc = new TextEncoder();
+  const mimeB = enc.encode(mime || 'application/octet-stream');
+  const nameB = enc.encode(filename || 'audio');
+  const mimeLen = Math.min(255, mimeB.length);
+  const nameLen = Math.min(255, nameB.length);
+  const header = new Uint8Array(4 + 4 + 1 + mimeLen + 1 + nameLen);
+  // Magic "ASTG"
+  header[0] = 0x41; header[1] = 0x53; header[2] = 0x54; header[3] = 0x47;
+  // 32-bit big-endian length
+  header[4] = (audioBytesLength >>> 24) & 255;
+  header[5] = (audioBytesLength >>> 16) & 255;
+  header[6] = (audioBytesLength >>> 8) & 255;
+  header[7] = audioBytesLength & 255;
+  let o = 8;
+  header[o++] = mimeLen;
+  header.set(mimeB.slice(0, mimeLen), o); o += mimeLen;
+  header[o++] = nameLen;
+  header.set(nameB.slice(0, nameLen), o);
+  return header;
+}
+
+function parseHeader(bytes) {
+  if (bytes.length < 10) return null;
+  if (!(bytes[0] === 0x41 && bytes[1] === 0x53 && bytes[2] === 0x54 && bytes[3] === 0x47)) return null;
+  const len = (bytes[4] << 24) | (bytes[5] << 16) | (bytes[6] << 8) | bytes[7];
+  let o = 8;
+  const mimeLen = bytes[o++]; if (bytes.length < o + mimeLen + 1) return null;
+  const mime = new TextDecoder().decode(bytes.slice(o, o + mimeLen)); o += mimeLen;
+  const nameLen = bytes[o++]; if (bytes.length < o + nameLen) return null;
+  const name = new TextDecoder().decode(bytes.slice(o, o + nameLen)); o += nameLen;
+  return { byteLength: len, mime, name, headerTotal: o };
 }
 
 async function encodeAudio() {
@@ -147,54 +429,61 @@ async function encodeAudio() {
   }
   
   try {
-    const imageArrayBuffer = await imageFile.arrayBuffer();
-    const audioArrayBuffer = await audioFile.arrayBuffer();
-    
-    const image = await createImageBitmap(new Blob([imageArrayBuffer]));
+    statusElement.textContent = 'Encoding...';
+    downloadStegoBtn.style.display = 'none';
+
+    const [imageBitmap, audioArrayBuffer] = await Promise.all([
+      createImageBitmap(imageFile),
+      audioFile.arrayBuffer()
+    ]);
+
+    const audioBytes = new Uint8Array(audioArrayBuffer);
+    const header = buildHeader(audioBytes.length, audioFile.type, audioFile.name);
+    const combined = new Uint8Array(header.length + audioBytes.length);
+    combined.set(header, 0);
+    combined.set(audioBytes, header.length);
+
+    // Compute scale to fit combined bytes
+    const origPixels = imageBitmap.width * imageBitmap.height;
+    const bytesPerPixel = 3;
+    const pixelsNeeded = Math.ceil(combined.length / bytesPerPixel);
+    const scale = Math.sqrt((origPixels + pixelsNeeded) / origPixels);
+
     const canvas = document.createElement('canvas');
+    const { w, h } = drawScaledImageToCover(canvas, imageBitmap, scale);
+
     const ctx = canvas.getContext('2d');
-    
-    // Calculate new dimensions to fit audio data
-    const audioDataSize = audioArrayBuffer.byteLength;
-    const pixelsNeeded = Math.ceil(audioDataSize / 3) + 1; // +1 for storing audio length
-    const newWidth = Math.ceil(Math.sqrt(image.width * image.height + pixelsNeeded));
-    const newHeight = newWidth;
-    
-    canvas.width = newWidth;
-    canvas.height = newHeight;
-    
-    // Draw and scale the original image
-    ctx.drawImage(image, 0, 0, image.width, image.height, 0, 0, newWidth, newHeight);
-    
-    // Embed audio data
-    const imageData = ctx.getImageData(0, 0, newWidth, newHeight);
-    const data = imageData.data;
-    
-    // Store audio length in the first pixel
-    data[0] = (audioDataSize >> 16) & 255;
-    data[1] = (audioDataSize >> 8) & 255;
-    data[2] = audioDataSize & 255;
-    
-    // Embed audio data
-    for (let i = 0; i < audioDataSize; i++) {
-      const offset = (i + 1) * 4; // +1 to skip the first pixel
-      data[offset + (i % 3)] = new Uint8Array(audioArrayBuffer)[i];
-    }
-    
+    const imageData = ctx.getImageData(0, 0, w, h);
+
+    // Write data
+    writeBytesIntoImageDataRGB(imageData, combined);
     ctx.putImageData(imageData, 0, 0);
-    
-    // Create and download the stego image
+
+    // Preview stego
+    stegoPreviewElement.src = canvas.toDataURL('image/png');
+    stegoPreviewElement.style.display = 'block';
+
+    // Offer download
     canvas.toBlob((blob) => {
+      if (!blob) {
+        statusElement.textContent = 'Failed to create stego image blob.';
+        return;
+      }
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'stego_image.png';
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadStegoBtn.style.display = 'inline-block';
+      downloadStegoBtn.onclick = () => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'stego_image.png';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      };
     }, 'image/png');
-    
-    statusElement.textContent = 'Audio encoded into image successfully!';
+
+    statusElement.textContent = `Audio encoded into image successfully! Result size: ${w}×${h}`;
+    updateCapacityUI();
   } catch (error) {
+    console.error(error);
     statusElement.textContent = 'Error encoding audio: ' + error.message;
   }
 }
@@ -208,6 +497,7 @@ async function decodeAudio() {
   }
   
   try {
+    statusElement.textContent = 'Decoding...';
     const image = await createImageBitmap(stegoFile);
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -216,27 +506,57 @@ async function decodeAudio() {
     ctx.drawImage(image, 0, 0);
     
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const data = imageData.data;
-    
-    // Extract audio length from the first pixel
-    const audioLength = (data[0] << 16) | (data[1] << 8) | data[2];
-    
-    // Extract audio data
-    const audioData = new Uint8Array(audioLength);
-    for (let i = 0; i < audioLength; i++) {
-      const offset = (i + 1) * 4; // +1 to skip the first pixel
-      audioData[i] = data[offset + (i % 3)];
+
+    // Try new header-based decoding
+    // Read first 1024 bytes (or till capacity) to locate header
+    const probeLen = Math.min(2048, Math.floor(imageData.data.length / 4) * 3);
+    const probe = readBytesFromImageDataRGB(imageData, probeLen);
+    let meta = parseHeader(probe);
+
+    let audioData, mimeType = 'audio/mp3', filename = 'decoded-audio.mp3';
+
+    if (meta) {
+      const totalLen = meta.headerTotal + meta.byteLength;
+      const all = readBytesFromImageDataRGB(imageData, totalLen);
+      audioData = all.slice(meta.headerTotal, totalLen);
+      mimeType = meta.mime || 'application/octet-stream';
+      // Ensure filename has an extension; if not, try to infer from mime
+      const defaultExt = (mimeType.split('/')[1] || 'bin').split(';')[0];
+      filename = meta.name || ('decoded-audio.' + defaultExt);
+      if (!/\.[a-z0-9]+$/i.test(filename)) filename += '.' + defaultExt;
+    } else {
+      // Fallback to legacy decoding from previous version:
+      // 24-bit length stored in first pixel's R,G,B and raw bytes packed in RGB
+      const data = imageData.data;
+      const audioLength = (data[0] << 16) | (data[1] << 8) | data[2];
+      const totalAvailable = Math.floor(data.length / 4) * 3;
+      if (audioLength <= 0 || audioLength > totalAvailable) {
+        throw new Error('No valid embedded audio found.');
+      }
+      audioData = new Uint8Array(audioLength);
+      for (let i = 0; i < audioLength; i++) {
+        const offset = (i + 1) * 4; // +1 to skip the first pixel
+        audioData[i] = data[offset + (i % 3)];
+      }
+      mimeType = 'audio/mp3';
+      filename = 'decoded-audio.mp3';
     }
-    
+
     // Create audio blob and play
-    const audioBlob = new Blob([audioData], { type: 'audio/mp3' });
+    const audioBlob = new Blob([audioData], { type: mimeType });
     const audioUrl = URL.createObjectURL(audioBlob);
     const audioPlayer = document.getElementById('audioPlayer');
     audioPlayer.src = audioUrl;
     audioPlayer.style.display = 'block';
-    
-    statusElement.textContent = 'Audio decoded successfully!';
+
+    // Enable download
+    downloadDecodedAnchor.href = audioUrl;
+    downloadDecodedAnchor.download = filename;
+    downloadDecodedBtn.style.display = 'inline-block';
+
+    statusElement.textContent = 'Audio decoded successfully! Type: ' + mimeType + ' • Size: ' + prettyBytes(audioData.byteLength);
   } catch (error) {
+    console.error(error);
     statusElement.textContent = 'Error decoding audio: ' + error.message;
   }
 }
