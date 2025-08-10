@@ -1,102 +1,208 @@
 <html><head><base href="https://webcreationengine.com/"><title>Advanced Audio Steganography with Dark Mode</title>
 <style>
   :root {
-    --bg-color: #f0f0f0;
-    --container-bg: white;
-    --text-color: black;
-    --button-bg: #4CAF50;
-    --button-hover: #45a049;
-    --muted: #666;
-    --accent: #1976d2;
-    --border: #ddd;
+    --bg-color: #f5f7fb;
+    --container-bg: #ffffff;
+    --text-color: #0f172a;
+    --button-bg: #2563eb;
+    --button-hover: #1e40af;
+    --muted: #64748b;
+    --accent: #22c55e;
+    --border: #e2e8f0;
+    --shadow-1: 0 10px 30px rgba(2, 6, 23, 0.07);
+    --shadow-2: 0 18px 50px rgba(2, 6, 23, 0.10);
+    --ring: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    --bg-grad: radial-gradient(1200px 800px at 10% -10%, rgba(99,102,241,0.12), transparent 50%),
+               radial-gradient(1000px 700px at 110% 30%, rgba(16,185,129,0.12), transparent 55%),
+               radial-gradient(1200px 600px at 50% 120%, rgba(14,165,233,0.12), transparent 60%);
   }
   
   body.dark-mode {
-    --bg-color: #121212;
-    --container-bg: #1e1e1e;
-    --text-color: #e0e0e0;
-    --button-bg: #388E3C;
-    --button-hover: #2E7D32;
+    --bg-color: #0b1020;
+    --container-bg: #12172a;
+    --text-color: #e5e7eb;
+    --button-bg: #22c55e;
+    --button-hover: #16a34a;
     --muted: #9aa0a6;
-    --accent: #64b5f6;
-    --border: #333;
+    --accent: #60a5fa;
+    --border: #212a42;
+    --shadow-1: 0 10px 30px rgba(0,0,0,0.45);
+    --shadow-2: 0 18px 50px rgba(0,0,0,0.55);
+    --ring: 0 0 0 3px rgba(96, 165, 250, 0.18);
+    --bg-grad: radial-gradient(1200px 800px at 10% -10%, rgba(88,28,135,0.28), transparent 50%),
+               radial-gradient(1000px 700px at 110% 30%, rgba(6,95,70,0.28), transparent 55%),
+               radial-gradient(1200px 600px at 50% 120%, rgba(30,64,175,0.28), transparent 60%);
   }
 
   body {
-    font-family: Arial, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+    justify-items: center;
     min-height: 100vh;
     margin: 0;
     background-color: var(--bg-color);
-    padding: 20px;
+    background-image: var(--bg-grad);
+    background-attachment: fixed;
+    background-size: cover;
+    padding: 32px 20px 24px;
     color: var(--text-color);
     transition: background-color 0.3s, color 0.3s;
   }
+
+  /* App header */
+  .app-header {
+    width: min(1100px, 100%);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #22c55e, #2563eb);
+    box-shadow: var(--shadow-1);
+  }
+  .brand h1 {
+    font-size: 20px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Primary container */
   .container {
     background-color: var(--container-bg);
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
-    text-align: center;
-    max-width: 800px;
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-2);
+    text-align: left;
+    max-width: 1100px;
     width: 100%;
-    transition: background-color 0.3s;
+    transition: background-color 0.3s, box-shadow 0.2s ease;
+    border: 1px solid var(--border);
   }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 8px;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+  .section-title .pill {
+    margin-left: auto;
+  }
+
+  /* Inputs and buttons */
   button {
-    margin: 10px;
-    padding: 10px 20px;
-    font-size: 16px;
+    margin: 8px 0;
+    padding: 10px 14px;
+    font-size: 15px;
     cursor: pointer;
     background-color: var(--button-bg);
     color: white;
     border: none;
-    border-radius: 5px;
-    transition: background-color 0.3s;
+    border-radius: 10px;
+    transition: transform 0.06s ease, background-color 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.15);
   }
-  button:hover {
-    background-color: var(--button-hover);
+  button:hover { background-color: var(--button-hover); }
+  button:active { transform: translateY(1px); }
+  button:focus-visible { outline: none; box-shadow: var(--ring); }
+
+  .secondary {
+    background-color: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--border);
+    box-shadow: none;
   }
+
   input[type="file"] {
     margin: 10px 0;
+    display: block;
+    width: 100%;
   }
+
+  /* Fancy dropzone wrapper */
+  .drop-wrap {
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    background: linear-gradient(180deg, rgba(148,163,184,0.06), transparent 60%);
+  }
+  .drop-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
   #status {
-    margin-top: 20px;
-    font-weight: bold;
+    margin-top: 16px;
+    font-weight: 600;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(148,163,184,0.08), transparent 55%);
   }
-  #preview {
-    max-width: 100%;
-    max-height: 300px;
-    margin-top: 20px;
+
+  #preview, #stegoPreview {
+    display: none;
+    width: 100%;
+    height: auto;
+    max-height: 320px;
+    border-radius: 10px;
   }
+
   #darkModeToggle {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    padding: 5px 10px;
+    position: static;
+    padding: 8px 12px;
     font-size: 14px;
     background-color: var(--button-bg);
     color: white;
     border: none;
-    border-radius: 5px;
+    border-radius: 8px;
     cursor: pointer;
-    transition: background-color 0.3s;
+    transition: background-color 0.3s, transform 0.06s ease;
+    justify-self: end;
   }
-  #darkModeToggle:hover {
-    background-color: var(--button-hover);
+  #darkModeToggle:hover { background-color: var(--button-hover); }
+  #darkModeToggle:active { transform: translateY(1px); }
+
+  .grid {
+    display: grid;
+    gap: 16px;
   }
   .row {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 16px;
   }
-  @media (min-width: 800px) {
+  @media (min-width: 880px) {
     .row {
       grid-template-columns: 1fr 1fr;
     }
   }
+
   .hint {
     color: var(--muted);
     font-size: 13px;
@@ -104,57 +210,57 @@
   }
   .bar {
     width: 100%;
-    height: 8px;
+    height: 10px;
     background: var(--border);
-    border-radius: 4px;
+    border-radius: 999px;
     overflow: hidden;
     margin: 8px 0 4px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
   }
   .bar > span {
     display: block;
     height: 100%;
     width: 0%;
-    background: var(--accent);
-    transition: width 0.2s ease;
+    background: linear-gradient(90deg, var(--accent), #06b6d4);
+    transition: width 0.3s ease;
   }
   .inline {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-  }
-  .secondary {
-    background-color: transparent;
-    color: var(--text-color);
-    border: 1px solid var(--border);
+    flex-wrap: wrap;
   }
   .pill {
     display: inline-block;
-    padding: 2px 8px;
+    padding: 4px 10px;
     border-radius: 999px;
     border: 1px solid var(--border);
     font-size: 12px;
     color: var(--muted);
+    background: linear-gradient(180deg, rgba(148,163,184,0.12), transparent 60%);
   }
+
   .preview-wrap {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 16px;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 1000px) {
     .preview-wrap {
       grid-template-columns: 1fr 1fr;
     }
   }
   .canvas-frame {
-    background: var(--bg-color);
+    background: linear-gradient(180deg, rgba(148,163,184,0.08), transparent 50%);
     border: 1px dashed var(--border);
-    border-radius: 8px;
-    padding: 8px;
+    border-radius: 12px;
+    padding: 10px;
   }
   .label {
-    font-weight: bold;
+    font-weight: 700;
     margin-bottom: 6px;
-    text-align: left;
+    font-size: 14px;
+    letter-spacing: 0.01em;
   }
   a.download {
     text-decoration: none;
@@ -164,57 +270,62 @@
   .modal {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.6);
+    background: rgba(2,6,23,0.55);
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 9999;
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(3px);
   }
   .modal.open { display: flex; }
   .modal-content {
-    width: min(900px, 92vw);
-    max-height: 90vh;
+    width: min(980px, 92vw);
+    max-height: 92vh;
     background: var(--container-bg);
     color: var(--text-color);
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+    border-radius: 14px;
+    box-shadow: var(--shadow-2);
     overflow: hidden;
     display: grid;
     grid-template-rows: auto 1fr auto;
+    border: 1px solid var(--border);
   }
   .modal-header, .modal-footer {
-    padding: 12px 16px;
+    padding: 14px 16px;
     border-bottom: 1px solid var(--border);
   }
+  .modal-footer { border-top: 1px solid var(--border); border-bottom: none; font-size: 13px; color: var(--muted); }
   .modal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
   }
-  .modal-body {
-    padding: 12px 16px;
-    overflow: auto;
-  }
   .modal-title {
     font-size: 16px;
-    font-weight: bold;
+    font-weight: 800;
+    letter-spacing: 0.02em;
   }
   .modal-close {
     background: transparent;
     border: 1px solid var(--border);
     color: var(--text-color);
-    border-radius: 6px;
-    padding: 6px 10px;
+    border-radius: 8px;
+    padding: 8px 12px;
     cursor: pointer;
+  }
+  .modal-close:hover { background: rgba(148,163,184,0.12); }
+
+  .modal-body {
+    padding: 14px 16px 16px;
+    overflow: auto;
   }
   .player-layout {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 14px;
   }
-  @media (min-width: 860px) {
+  @media (min-width: 920px) {
     .player-layout {
       grid-template-columns: 1.2fr 1fr;
       align-items: start;
@@ -222,15 +333,19 @@
   }
   .player-image {
     width: 100%;
-    max-height: 60vh;
+    max-height: 62vh;
     object-fit: contain;
     background: var(--bg-color);
     border: 1px dashed var(--border);
-    border-radius: 8px;
+    border-radius: 10px;
   }
   .player-panel {
     display: grid;
     gap: 12px;
+    background: linear-gradient(180deg, rgba(148,163,184,0.06), transparent 55%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
   }
   .inline-controls {
     display: flex;
@@ -238,18 +353,50 @@
     flex-wrap: wrap;
     align-items: center;
   }
+
+  /* Footer */
+  .app-footer {
+    width: min(1100px, 100%);
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  /* Micro-helpers */
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    background: linear-gradient(180deg, rgba(148,163,184,0.06), transparent 60%);
+  }
 </style>
 </head>
 <body>
-<button id="darkModeToggle">Toggle Dark Mode</button>
+<div class="app-header">
+  <div class="brand">
+    <div class="brand-badge">AS</div>
+    <div>
+      <h1>Advanced Audio Steganography</h1>
+      <div class="subtitle">Hide audio as subtle image grain and decode with a built-in player</div>
+    </div>
+  </div>
+  <button id="darkModeToggle" title="Toggle dark mode">Toggle Dark Mode</button>
+</div>
+
 <div class="container">
-  <h1>Advanced Audio Steganography</h1>
-  <p>Embed an audio file into an image while preserving image quality.</p>
+  <div class="section-title">
+    <span>Encode</span>
+    <span class="pill">Non-destructive LSB • Grain-like spread</span>
+  </div>
 
   <div class="row">
-    <div>
+    <div class="card">
       <div class="label">Cover Image</div>
-      <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+      <div class="drop-wrap">
+        <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+        <div class="drop-hint">Choose a high-resolution image for more capacity.</div>
+      </div>
       <div id="imageInfo" class="hint"></div>
       <div id="capacityWrap" class="hint" style="display:none;">
         Capacity preview:
@@ -260,43 +407,58 @@
         </div>
       </div>
     </div>
-    <div>
+    <div class="card">
       <div class="label">Audio to Hide</div>
-      <input type="file" id="audioInput" accept="audio/*" onchange="updateCapacityUI()">
+      <div class="drop-wrap">
+        <input type="file" id="audioInput" accept="audio/*" onchange="updateCapacityUI()">
+        <div class="drop-hint">Any common format works (mp3, m4a, wav, ogg, etc.).</div>
+      </div>
       <div id="audioInfo" class="hint"></div>
     </div>
   </div>
 
-  <div class="inline">
+  <div class="inline" style="margin-top:8px;">
     <button onclick="encodeAudio()">Encode Audio into Image</button>
     <button class="secondary" id="downloadStegoBtn" style="display:none;">Download Stego Image</button>
   </div>
 
-  <br>
+  <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+
+  <div class="section-title">
+    <span>Decode</span>
+    <span class="pill">Opens popup player layer</span>
+  </div>
 
   <div class="row">
-    <div>
+    <div class="card">
       <div class="label">Stego Image (to decode)</div>
-      <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()">
+      <div class="drop-wrap">
+        <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()">
+        <div class="drop-hint">Select a previously generated stego image.</div>
+      </div>
     </div>
-    <div class="inline">
-      <button onclick="decodeAudio()">Decode Audio from Image</button>
-      <a id="downloadDecodedBtn" class="download">
-        <button class="secondary" type="button" style="display:none;">Download Decoded Audio</button>
-      </a>
+    <div class="card">
+      <div class="label">Actions</div>
+      <div class="inline" style="margin-top:6px;">
+        <button onclick="decodeAudio()">Decode Audio from Image</button>
+        <a id="downloadDecodedBtn" class="download">
+          <button class="secondary" type="button" style="display:none;">Download Decoded Audio</button>
+        </a>
+      </div>
+      <div class="hint">Tip: Decoding opens a modal player and enables download.</div>
     </div>
   </div>
 
-  <div id="status"></div>
+  <div id="status">Ready.</div>
 
   <div class="preview-wrap" style="margin-top:16px;">
-    <div>
+    <div class="card">
       <div class="label">Image Preview</div>
       <div class="canvas-frame">
         <img id="preview" style="display:none; max-width:100%; max-height:300px;">
       </div>
     </div>
-    <div>
+    <div class="card">
       <div class="label">Stego Preview</div>
       <div class="canvas-frame">
         <img id="stegoPreview" style="display:none; max-width:100%; max-height:300px;">
@@ -338,6 +500,10 @@
       </div>
     </div>
   </div>
+</div>
+
+<div class="app-footer">
+  Built for seamless, subtle audio-in-image workflows. Your selections stay local in the browser.
 </div>
 
 <script>
