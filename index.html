@@ -243,6 +243,11 @@ const downloadStegoBtn = document.getElementById('downloadStegoBtn');
 const downloadDecodedBtn = document.getElementById('downloadDecodedBtn');
 const downloadDecodedAnchor = document.getElementById('downloadDecodedBtn').parentElement;
 
+// New steganography tuning constants for subtle "grain-like" embedding
+const LSB_DEPTH = 1;               // number of least significant bits per color channel to use (1 keeps changes imperceptible)
+const CHANNELS_USED = 3;           // R, G, B
+const PRNG_SEED = 'astg-v1';       // fixed seed to distribute bits across the whole image
+
 darkModeToggle.addEventListener('click', () => {
   document.body.classList.toggle('dark-mode');
   localStorage.setItem('astg-theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
@@ -269,6 +274,108 @@ function getImageDimsFromFile(file) {
     img.onerror = reject;
     img.src = URL.createObjectURL(file);
   });
+}
+
+// Utilities for LSB steganography with uniform distribution across the image
+
+// 32-bit FNV-1a hash to derive a numeric seed from a string
+function fnv1a32(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+  }
+  return h >>> 0;
+}
+
+// Greatest common divisor
+function gcd(a, b) {
+  while (b !== 0) { const t = b; b = a % b; a = t; }
+  return a;
+}
+
+// Pick a stride coprime with n to generate a full-length cycle over [0, n)
+function makeCoprimeStride(n) {
+  // Start from an odd number near golden ratio spread, bump until coprime
+  let s = Math.max(1, Math.floor(n * 0.61803398875)) | 1; // ensure odd
+  while (gcd(s, n) !== 1) { s = (s + 2) % n || 1; if (s % 2 === 0) s++; }
+  return s;
+}
+
+// Compute byte capacity with current LSB depth and channels
+function capacityBytesForDims(w, h) {
+  const totalBits = w * h * CHANNELS_USED * LSB_DEPTH;
+  return Math.floor(totalBits / 8);
+}
+
+// Map a bit-slot index into imageData position (data array index)
+function slotToDataIndex(slot) {
+  const bitplane = slot % LSB_DEPTH; // which bit within the channel
+  const t = Math.floor(slot / LSB_DEPTH);
+  const channel = t % CHANNELS_USED; // 0:R,1:G,2:B
+  const pixel = Math.floor(t / CHANNELS_USED);
+  const dataIndex = pixel * 4 + channel;
+  return { dataIndex, bitplane };
+}
+
+// Embed bytes by writing their bits into LSBs distributed across the whole image
+function embedBitsLSB(imageData, bytes, seedStr) {
+  const data = imageData.data;
+  const pixels = Math.floor(data.length / 4);
+  const totalSlots = pixels * CHANNELS_USED * LSB_DEPTH;
+  const neededBits = bytes.length * 8;
+  if (neededBits > totalSlots) throw new Error('Insufficient capacity to embed data.');
+
+  const seed = fnv1a32(seedStr);
+  let idx = seed % totalSlots;
+  const stride = makeCoprimeStride(totalSlots);
+
+  let bitIndex = 0;
+  while (bitIndex < neededBits) {
+    const { dataIndex, bitplane } = slotToDataIndex(idx);
+    const byte = bytes[bitIndex >> 3];
+    const bit = (byte >> (7 - (bitIndex & 7))) & 1;
+
+    const mask = ~(1 << bitplane) & 0xFF;
+    data[dataIndex] = (data[dataIndex] & mask) | (bit << bitplane);
+
+    idx = (idx + stride) % totalSlots;
+    bitIndex++;
+  }
+}
+
+// Extract bytes by reading LSBs distributed across the whole image
+function extractBitsLSB(imageData, outByteLen, seedStr) {
+  const data = imageData.data;
+  const pixels = Math.floor(data.length / 4);
+  const totalSlots = pixels * CHANNELS_USED * LSB_DEPTH;
+  const neededBits = outByteLen * 8;
+  if (neededBits > totalSlots) throw new Error('Requested length exceeds image LSB capacity.');
+
+  const out = new Uint8Array(outByteLen);
+
+  const seed = fnv1a32(seedStr);
+  let idx = seed % totalSlots;
+  const stride = makeCoprimeStride(totalSlots);
+
+  for (let bitIndex = 0; bitIndex < neededBits; bitIndex++) {
+    const { dataIndex, bitplane } = slotToDataIndex(idx);
+    const bit = (data[dataIndex] >> bitplane) & 1;
+    const byteIndex = bitIndex >> 3;
+    out[byteIndex] = (out[byteIndex] << 1) | bit;
+    idx = (idx + stride) % totalSlots;
+  }
+
+  // After loop, the last byte might not be MSB-aligned unless we always appended MSB-first.
+  // We wrote bits MSB-first per byte, so each byte is correctly aligned. However,
+  // the shift above builds bytes left-accumulating; we need to fix alignment at byte boundaries.
+  // Re-align by shifting remaining positions in each byte if needed.
+  const rem = neededBits & 7;
+  if (rem !== 0) {
+    out[out.length - 1] <<= (8 - rem);
+  }
+
+  return out;
 }
 
 function previewImage() {
@@ -307,27 +414,27 @@ function updateCapacityUI() {
     const origPixels = width * height;
     const audioSize = audioFile ? audioFile.size : 0;
 
-    // Header layout:
-    // 4 bytes magic + 4 bytes len + 1 byte mimeLen + mime + 1 byte nameLen + name
-    // We'll cap each string length to 255 bytes (UTF-8)
-    let mime = audioFile && audioFile.type ? audioFile.type : 'application/octet-stream';
-    let name = audioFile ? (audioFile.name || 'audio') : '';
-    // Approx header calc without TextEncoder if missing:
     const enc = new TextEncoder();
+    const mime = audioFile && audioFile.type ? audioFile.type : 'application/octet-stream';
+    const name = audioFile ? (audioFile.name || 'audio') : '';
     const mimeBytes = enc.encode(mime);
     const nameBytes = enc.encode(name);
     const headerBytes = 4 + 4 + 1 + Math.min(255, mimeBytes.length) + 1 + Math.min(255, nameBytes.length);
 
     const totalBytes = headerBytes + audioSize;
-    const bytesPerPixel = 3; // Using R,G,B full bytes
+
+    // Using LSB embedding capacity
+    const bitsPerPixel = CHANNELS_USED * LSB_DEPTH; // e.g., 3 bits with depth 1
+    const bytesPerPixel = bitsPerPixel / 8;         // e.g., 0.375 bytes/pixel
     const pixelsNeeded = Math.ceil(totalBytes / bytesPerPixel);
 
     const scale = Math.sqrt((origPixels + pixelsNeeded) / origPixels);
-    const newPixels = Math.ceil(width * scale) * Math.ceil(height * scale);
-    const capacityBytes = Math.floor(newPixels * bytesPerPixel);
+    const newW = Math.ceil(width * scale);
+    const newH = Math.ceil(height * scale);
+    const capacityBytes = capacityBytesForDims(newW, newH);
 
     capacityWrap.style.display = 'block';
-    capacityText.textContent = `Capacity after scale: ${prettyBytes(capacityBytes)}`;
+    capacityText.textContent = `Capacity after scale: ${prettyBytes(capacityBytes)} (LSB depth: ${LSB_DEPTH}/channel)`;
     scaleText.textContent = `Scale factor: ${scale.toFixed(3)}x`;
 
     if (audioFile) {
@@ -353,6 +460,7 @@ function drawScaledImageToCover(canvas, imageBitmap, scale) {
   return { w, h };
 }
 
+// Legacy byte-per-channel writers remain for fallback; no longer used for new encodes
 function writeBytesIntoImageDataRGB(imageData, bytes) {
   const data = imageData.data;
   const totalRGBSlots = Math.floor(data.length / 4) * 3;
@@ -443,9 +551,10 @@ async function encodeAudio() {
     combined.set(header, 0);
     combined.set(audioBytes, header.length);
 
-    // Compute scale to fit combined bytes
+    // Compute scale to fit combined bytes using LSB capacity
     const origPixels = imageBitmap.width * imageBitmap.height;
-    const bytesPerPixel = 3;
+    const bitsPerPixel = CHANNELS_USED * LSB_DEPTH;
+    const bytesPerPixel = bitsPerPixel / 8;
     const pixelsNeeded = Math.ceil(combined.length / bytesPerPixel);
     const scale = Math.sqrt((origPixels + pixelsNeeded) / origPixels);
 
@@ -455,8 +564,8 @@ async function encodeAudio() {
     const ctx = canvas.getContext('2d');
     const imageData = ctx.getImageData(0, 0, w, h);
 
-    // Write data
-    writeBytesIntoImageDataRGB(imageData, combined);
+    // LSB embed across the entire image (appears as subtle uniform grain)
+    embedBitsLSB(imageData, combined, PRNG_SEED);
     ctx.putImageData(imageData, 0, 0);
 
     // Preview stego
@@ -480,7 +589,7 @@ async function encodeAudio() {
       };
     }, 'image/png');
 
-    statusElement.textContent = `Audio encoded into image successfully! Result size: ${w}×${h}`;
+    statusElement.textContent = `Audio encoded into image successfully! Result size: ${w}×${h} • LSB depth ${LSB_DEPTH}/channel`;
     updateCapacityUI();
   } catch (error) {
     console.error(error);
@@ -507,26 +616,28 @@ async function decodeAudio() {
     
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 
-    // Try new header-based decoding
-    // Read first 1024 bytes (or till capacity) to locate header
-    const probeLen = Math.min(2048, Math.floor(imageData.data.length / 4) * 3);
-    const probe = readBytesFromImageDataRGB(imageData, probeLen);
-    let meta = parseHeader(probe);
-
+    // Try LSB-based decoding first
+    const capacityBytes = capacityBytesForDims(canvas.width, canvas.height);
+    const probeLen = Math.min(2048, capacityBytes);
     let audioData, mimeType = 'audio/mp3', filename = 'decoded-audio.mp3';
 
-    if (meta) {
-      const totalLen = meta.headerTotal + meta.byteLength;
-      const all = readBytesFromImageDataRGB(imageData, totalLen);
-      audioData = all.slice(meta.headerTotal, totalLen);
-      mimeType = meta.mime || 'application/octet-stream';
-      // Ensure filename has an extension; if not, try to infer from mime
-      const defaultExt = (mimeType.split('/')[1] || 'bin').split(';')[0];
-      filename = meta.name || ('decoded-audio.' + defaultExt);
-      if (!/\.[a-z0-9]+$/i.test(filename)) filename += '.' + defaultExt;
-    } else {
-      // Fallback to legacy decoding from previous version:
-      // 24-bit length stored in first pixel's R,G,B and raw bytes packed in RGB
+    try {
+      const probe = extractBitsLSB(imageData, probeLen, PRNG_SEED);
+      const meta = parseHeader(probe);
+      if (meta) {
+        const totalLen = meta.headerTotal + meta.byteLength;
+        if (totalLen > capacityBytes) throw new Error('Declared length exceeds capacity.');
+        const all = extractBitsLSB(imageData, totalLen, PRNG_SEED);
+        audioData = all.slice(meta.headerTotal, totalLen);
+        mimeType = meta.mime || 'application/octet-stream';
+        const defaultExt = (mimeType.split('/')[1] || 'bin').split(';')[0];
+        filename = meta.name || ('decoded-audio.' + defaultExt);
+        if (!/\.[a-z0-9]+$/i.test(filename)) filename += '.' + defaultExt;
+      } else {
+        throw new Error('No LSB header found, trying legacy decoding.');
+      }
+    } catch (e) {
+      // Fallback to legacy decoding from previous version
       const data = imageData.data;
       const audioLength = (data[0] << 16) | (data[1] << 8) | data[2];
       const totalAvailable = Math.floor(data.length / 4) * 3;
