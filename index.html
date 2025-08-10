@@ -15,6 +15,9 @@
     --bg-grad: radial-gradient(1200px 800px at 10% -10%, rgba(99,102,241,0.12), transparent 50%),
                radial-gradient(1000px 700px at 110% 30%, rgba(16,185,129,0.12), transparent 55%),
                radial-gradient(1200px 600px at 50% 120%, rgba(14,165,233,0.12), transparent 60%);
+    --ring-strong: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    --glass: linear-gradient(180deg, rgba(148,163,184,0.06), transparent 60%);
+    --glass-2: linear-gradient(180deg, rgba(148,163,184,0.08), transparent 55%);
   }
   
   body.dark-mode {
@@ -32,6 +35,9 @@
     --bg-grad: radial-gradient(1200px 800px at 10% -10%, rgba(88,28,135,0.28), transparent 50%),
                radial-gradient(1000px 700px at 110% 30%, rgba(6,95,70,0.28), transparent 55%),
                radial-gradient(1200px 600px at 50% 120%, rgba(30,64,175,0.28), transparent 60%);
+    --ring-strong: 0 0 0 4px rgba(96, 165, 250, 0.22);
+    --glass: linear-gradient(180deg, rgba(148,163,184,0.10), transparent 60%);
+    --glass-2: linear-gradient(180deg, rgba(148,163,184,0.12), transparent 55%);
   }
 
   body {
@@ -48,7 +54,7 @@
     background-size: cover;
     padding: 32px 20px 24px;
     color: var(--text-color);
-    transition: background-color 0.3s, color 0.3s;
+    transition: background-color 0.3s, color 0.3s, background-image 0.4s ease;
   }
 
   /* App header */
@@ -76,11 +82,39 @@
     letter-spacing: -0.02em;
     background: linear-gradient(135deg, #22c55e, #2563eb);
     box-shadow: var(--shadow-1);
+    position: relative;
+    overflow: hidden;
+  }
+  .brand-badge::after {
+    content: "";
+    position: absolute;
+    inset: -100% -100%;
+    background: radial-gradient(120px 60px at 10% 10%, rgba(255,255,255,0.35), transparent 60%);
+    transform: translate(-30%, -30%) rotate(12deg);
+    animation: sweep 3.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes sweep {
+    0%, 20% { transform: translate(-40%, -40%) rotate(12deg); opacity: 0;}
+    40%, 60% { transform: translate(30%, 30%) rotate(12deg); opacity: 1;}
+    80%, 100% { transform: translate(60%, 60%) rotate(12deg); opacity: 0;}
   }
   .brand h1 {
     font-size: 20px;
     margin: 0;
     letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .version-pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--glass);
+    font-weight: 700;
   }
   .subtitle {
     margin: 2px 0 0;
@@ -97,8 +131,9 @@
     text-align: left;
     max-width: 1100px;
     width: 100%;
-    transition: background-color 0.3s, box-shadow 0.2s ease;
+    transition: background-color 0.3s, box-shadow 0.2s ease, border-color 0.2s ease;
     border: 1px solid var(--border);
+    position: relative;
   }
 
   .section-title {
@@ -112,6 +147,17 @@
   .section-title .pill {
     margin-left: auto;
   }
+  .section-icon {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    align-items: center;
+    justify-content: center;
+    background: var(--glass-2);
+    border: 1px solid var(--border);
+  }
+  .section-icon svg { width: 16px; height: 16px; opacity: 0.9; }
 
   /* Inputs and buttons */
   button {
@@ -136,6 +182,15 @@
     border: 1px solid var(--border);
     box-shadow: none;
   }
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-icon svg {
+    width: 16px;
+    height: 16px;
+  }
 
   input[type="file"] {
     margin: 10px 0;
@@ -148,7 +203,13 @@
     border: 1px dashed var(--border);
     border-radius: 12px;
     padding: 14px;
-    background: linear-gradient(180deg, rgba(148,163,184,0.06), transparent 60%);
+    background: var(--glass);
+    transition: border-color 0.2s ease, background 0.3s ease, box-shadow 0.2s ease;
+    position: relative;
+  }
+  .drop-wrap.dragover {
+    border-color: var(--accent);
+    box-shadow: var(--ring-strong);
   }
   .drop-hint {
     font-size: 12px;
@@ -162,7 +223,7 @@
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid var(--border);
-    background: linear-gradient(180deg, rgba(148,163,184,0.08), transparent 55%);
+    background: var(--glass-2);
   }
 
   #preview, #stegoPreview {
@@ -251,7 +312,7 @@
     }
   }
   .canvas-frame {
-    background: linear-gradient(180deg, rgba(148,163,184,0.08), transparent 50%);
+    background: var(--glass-2);
     border: 1px dashed var(--border);
     border-radius: 12px;
     padding: 10px;
@@ -261,6 +322,12 @@
     margin-bottom: 6px;
     font-size: 14px;
     letter-spacing: 0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .label svg {
+    width: 14px; height: 14px; opacity: 0.9;
   }
   a.download {
     text-decoration: none;
@@ -305,6 +372,32 @@
     font-size: 16px;
     font-weight: 800;
     letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eq {
+    display: inline-grid;
+    grid-auto-flow: column;
+    gap: 3px;
+    align-items: end;
+    height: 15px;
+  }
+  .eq span {
+    width: 3px;
+    display: block;
+    background: linear-gradient(180deg, var(--accent), #06b6d4);
+    border-radius: 1px;
+    animation: bounce 1.4s ease-in-out infinite;
+    opacity: 0.9;
+  }
+  .eq span:nth-child(2){ animation-delay: 0.15s; }
+  .eq span:nth-child(3){ animation-delay: 0.30s; }
+  .eq span:nth-child(4){ animation-delay: 0.45s; }
+  .eq span:nth-child(5){ animation-delay: 0.60s; }
+  @keyframes bounce {
+    0%, 100% { height: 3px; }
+    50% { height: 14px; }
   }
   .modal-close {
     background: transparent;
@@ -342,7 +435,7 @@
   .player-panel {
     display: grid;
     gap: 12px;
-    background: linear-gradient(180deg, rgba(148,163,184,0.06), transparent 55%);
+    background: var(--glass);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 12px;
@@ -368,7 +461,28 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 14px;
-    background: linear-gradient(180deg, rgba(148,163,184,0.06), transparent 60%);
+    background: var(--glass);
+  }
+
+  /* Tiny tooltip */
+  [data-tooltip] {
+    position: relative;
+  }
+  [data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--container-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 12px;
+    white-space: nowrap;
+    box-shadow: var(--shadow-1);
+    z-index: 10;
   }
 </style>
 </head>
@@ -377,40 +491,57 @@
   <div class="brand">
     <div class="brand-badge">AS</div>
     <div>
-      <h1>Advanced Audio Steganography</h1>
+      <h1>
+        Advanced Audio Steganography
+        <span class="version-pill">v1</span>
+      </h1>
       <div class="subtitle">Hide audio as subtle image grain and decode with a built-in player</div>
     </div>
   </div>
-  <button id="darkModeToggle" title="Toggle dark mode">Toggle Dark Mode</button>
+  <button id="darkModeToggle" title="Toggle dark mode" class="btn-icon" aria-pressed="false">
+    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3v3m0 12v3M4.22 4.22l2.12 2.12m11.32 11.32l2.12 2.12M3 12h3m12 0h3M4.22 19.78l2.12-2.12m11.32-11.32l2.12-2.12M12 7a5 5 0 100 10 5 5 0 000-10z" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+    Theme
+  </button>
 </div>
 
 <div class="container">
   <div class="section-title">
+    <span class="section-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </span>
     <span>Encode</span>
     <span class="pill">Non-destructive LSB • Grain-like spread</span>
   </div>
 
   <div class="row">
     <div class="card">
-      <div class="label">Cover Image</div>
-      <div class="drop-wrap">
-        <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+      <div class="label">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Cover Image
+      </div>
+      <div class="drop-wrap" data-drop="image" data-tooltip="You can drag & drop an image here">
+        <input type="file" id="imageInput" accept="image/*" onchange="previewImage()" aria-label="Select cover image">
         <div class="drop-hint">Choose a high-resolution image for more capacity.</div>
       </div>
       <div id="imageInfo" class="hint"></div>
       <div id="capacityWrap" class="hint" style="display:none;">
         Capacity preview:
-        <div class="bar"><span id="capacityBar"></span></div>
-        <div class="inline">
+        <div class="bar" aria-hidden="true"><span id="capacityBar"></span></div>
+        <div class="inline" aria-live="polite">
           <span id="capacityText" class="pill"></span>
           <span id="scaleText" class="pill"></span>
         </div>
       </div>
     </div>
     <div class="card">
-      <div class="label">Audio to Hide</div>
-      <div class="drop-wrap">
-        <input type="file" id="audioInput" accept="audio/*" onchange="updateCapacityUI()">
+      <div class="label">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
+        Audio to Hide
+      </div>
+      <div class="drop-wrap" data-drop="audio" data-tooltip="Drag & drop audio (mp3, wav, ogg, m4a...)">
+        <input type="file" id="audioInput" accept="audio/*" onchange="updateCapacityUI()" aria-label="Select audio to hide">
         <div class="drop-hint">Any common format works (mp3, m4a, wav, ogg, etc.).</div>
       </div>
       <div id="audioInfo" class="hint"></div>
@@ -418,50 +549,77 @@
   </div>
 
   <div class="inline" style="margin-top:8px;">
-    <button onclick="encodeAudio()">Encode Audio into Image</button>
-    <button class="secondary" id="downloadStegoBtn" style="display:none;">Download Stego Image</button>
+    <button class="btn-icon" onclick="encodeAudio()" title="Encode audio into the selected image">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h9m0 0l-3-3m3 3l-3 3M14 7h2a4 4 0 014 4v5a4 4 0 01-4 4h-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Encode Audio into Image
+    </button>
+    <button class="secondary btn-icon" id="downloadStegoBtn" style="display:none;">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Download Stego Image
+    </button>
   </div>
 
   <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
 
   <div class="section-title">
+    <span class="section-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M8 7v10m8-10v10M4 12h3m12 0h3M4 17h3m12 0h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </span>
     <span>Decode</span>
     <span class="pill">Opens popup player layer</span>
   </div>
 
   <div class="row">
     <div class="card">
-      <div class="label">Stego Image (to decode)</div>
-      <div class="drop-wrap">
-        <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()">
+      <div class="label">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7 14l3-3 2 2 3-3 2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Stego Image (to decode)
+      </div>
+      <div class="drop-wrap" data-drop="stego" data-tooltip="Drag & drop a stego PNG to decode">
+        <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()" aria-label="Select stego image to decode">
         <div class="drop-hint">Select a previously generated stego image.</div>
       </div>
     </div>
     <div class="card">
-      <div class="label">Actions</div>
+      <div class="label">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 6v8m0 0l-3-3m3 3l3-3M5 19h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Actions
+      </div>
       <div class="inline" style="margin-top:6px;">
-        <button onclick="decodeAudio()">Decode Audio from Image</button>
+        <button class="btn-icon" onclick="decodeAudio()" title="Decode and play from image">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M8 5v14l11-7-11-7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          Decode Audio from Image
+        </button>
         <a id="downloadDecodedBtn" class="download">
-          <button class="secondary" type="button" style="display:none;">Download Decoded Audio</button>
+          <button class="secondary btn-icon" type="button" style="display:none;" title="Download decoded audio">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Download Decoded Audio
+          </button>
         </a>
       </div>
       <div class="hint">Tip: Decoding opens a modal player and enables download.</div>
     </div>
   </div>
 
-  <div id="status">Ready.</div>
+  <div id="status" role="status" aria-live="polite">Ready.</div>
 
   <div class="preview-wrap" style="margin-top:16px;">
     <div class="card">
-      <div class="label">Image Preview</div>
+      <div class="label">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Image Preview
+      </div>
       <div class="canvas-frame">
-        <img id="preview" style="display:none; max-width:100%; max-height:300px;">
+        <img id="preview" style="display:none; max-width:100%; max-height:300px;" alt="Selected image preview">
       </div>
     </div>
     <div class="card">
-      <div class="label">Stego Preview</div>
+      <div class="label">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Stego Preview
+      </div>
       <div class="canvas-frame">
-        <img id="stegoPreview" style="display:none; max-width:100%; max-height:300px;">
+        <img id="stegoPreview" style="display:none; max-width:100%; max-height:300px;" alt="Stego image preview">
       </div>
     </div>
   </div>
@@ -472,8 +630,11 @@
   <div class="modal" id="playerModal" aria-hidden="true" role="dialog" aria-label="Audio player">
     <div class="modal-content">
       <div class="modal-header">
-        <div class="modal-title">Embedded Audio Player</div>
-        <button class="modal-close" id="modalCloseBtn" type="button">Close</button>
+        <div class="modal-title">
+          <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+          Embedded Audio Player
+        </div>
+        <button class="modal-close" id="modalCloseBtn" type="button" title="Close player">Close</button>
       </div>
       <div class="modal-body">
         <div class="player-layout">
@@ -481,14 +642,23 @@
           <div class="player-panel">
             <audio id="modalAudio" controls preload="metadata" style="width:100%;"></audio>
             <div class="inline-controls">
-              <button id="modalPlayBtn" type="button">Play</button>
-              <button id="modalPauseBtn" type="button" class="secondary">Pause</button>
-              <label class="inline">
+              <button id="modalPlayBtn" type="button" class="btn-icon" title="Play">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M8 5v14l11-7-11-7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                Play
+              </button>
+              <button id="modalPauseBtn" type="button" class="secondary btn-icon" title="Pause">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M8 6v12M16 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Pause
+              </button>
+              <label class="inline" title="Loop playback">
                 <input type="checkbox" id="modalLoopChk">
                 Loop
               </label>
               <a id="modalDownloadLink" class="download">
-                <button type="button" class="secondary">Download Audio</button>
+                <button type="button" class="secondary btn-icon" title="Download audio file">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Download Audio
+                </button>
               </a>
             </div>
             <div id="modalMeta" class="hint"></div>
@@ -520,6 +690,7 @@ const audioInfo = document.getElementById('audioInfo');
 const downloadStegoBtn = document.getElementById('downloadStegoBtn');
 const downloadDecodedBtn = document.getElementById('downloadDecodedBtn');
 const downloadDecodedAnchor = document.getElementById('downloadDecodedBtn').parentElement;
+const themeIcon = document.getElementById('themeIcon');
 
 // New steganography tuning constants for subtle "grain-like" embedding
 const LSB_DEPTH = 1;               // number of least significant bits per color channel to use (1 keeps changes imperceptible)
@@ -528,13 +699,25 @@ const PRNG_SEED = 'astg-v1';       // fixed seed to distribute bits across the w
 
 darkModeToggle.addEventListener('click', () => {
   document.body.classList.toggle('dark-mode');
-  localStorage.setItem('astg-theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+  const isDark = document.body.classList.contains('dark-mode');
+  localStorage.setItem('astg-theme', isDark ? 'dark' : 'light');
+  darkModeToggle.setAttribute('aria-pressed', String(isDark));
+  // swap icon path (moon/sun style) for better affordance
+  themeIcon.innerHTML = isDark
+    ? '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5"/>'
+    : '<path d="M12 3v3m0 12v3M4.22 4.22l2.12 2.12m11.32 11.32l2.12 2.12M3 12h3m12 0h3M4.22 19.78l2.12-2.12m11.32-11.32l2.12-2.12M12 7a5 5 0 100 10 5 5 0 000-10z" stroke="currentColor" stroke-width="1.5"/>';
 });
 
-// Persist theme
+// Persist theme (and respect system preference on first visit)
 (function() {
   const pref = localStorage.getItem('astg-theme');
-  if (pref === 'dark') document.body.classList.add('dark-mode');
+  const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const useDark = pref ? (pref === 'dark') : systemPrefersDark;
+  if (useDark) document.body.classList.add('dark-mode');
+  darkModeToggle.setAttribute('aria-pressed', String(useDark));
+  themeIcon.innerHTML = useDark
+    ? '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5"/>'
+    : '<path d="M12 3v3m0 12v3M4.22 4.22l2.12 2.12m11.32 11.32l2.12 2.12M3 12h3m12 0h3M4.22 19.78l2.12-2.12m11.32-11.32l2.12-2.12M12 7a5 5 0 100 10 5 5 0 000-10z" stroke="currentColor" stroke-width="1.5"/>';
 })();
 
 function prettyBytes(bytes) {
@@ -705,25 +888,50 @@ function updateCapacityUI() {
     const bitsPerPixel = CHANNELS_USED * LSB_DEPTH; // e.g., 3 bits with depth 1
     const bytesPerPixel = bitsPerPixel / 8;         // e.g., 0.375 bytes/pixel
     const pixelsNeeded = Math.ceil(totalBytes / bytesPerPixel);
-
     const scale = Math.sqrt((origPixels + pixelsNeeded) / origPixels);
-    const newW = Math.ceil(width * scale);
-    const newH = Math.ceil(height * scale);
-    const capacityBytes = capacityBytesForDims(newW, newH);
 
-    capacityWrap.style.display = 'block';
-    capacityText.textContent = `Capacity after scale: ${prettyBytes(capacityBytes)} (LSB depth: ${LSB_DEPTH}/channel)`;
-    scaleText.textContent = `Scale factor: ${scale.toFixed(3)}x`;
+    const canvas = document.createElement('canvas');
+    const { w, h } = drawScaledImageToCover(canvas, imageBitmap, scale);
 
-    if (audioFile) {
-      audioInfo.textContent = `Audio: ${audioFile.name} (${mime}) • ${prettyBytes(audioFile.size)}`;
-      const usedPct = Math.min(100, (totalBytes / capacityBytes) * 100);
-      capacityBar.style.width = usedPct.toFixed(1) + '%';
-    } else {
-      audioInfo.textContent = '';
-      capacityBar.style.width = '0%';
-    }
-  });
+    const ctx = canvas.getContext('2d');
+    const imageData = ctx.getImageData(0, 0, w, h);
+
+    // LSB embed across the entire image (appears as subtle uniform grain)
+    embedBitsLSB(imageData, combined, PRNG_SEED);
+    ctx.putImageData(imageData, 0, 0);
+
+    // Preview stego
+    stegoPreviewElement.src = canvas.toDataURL('image/png');
+    stegoPreviewElement.style.display = 'block';
+
+    // Offer download
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        statusElement.textContent = 'Failed to create stego image blob.';
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      // Show preview using object URL (avoid base64 data URLs)
+      stegoPreviewElement.src = url;
+      stegoPreviewElement.style.display = 'block';
+
+      downloadStegoBtn.style.display = 'inline-block';
+      downloadStegoBtn.onclick = () => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'stego_image.png';
+        a.click();
+        // keep URL a bit longer for preview continuity
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+      };
+    }, 'image/png');
+
+    statusElement.textContent = `Audio encoded into image successfully! Result size: ${w}×${h} • LSB depth ${LSB_DEPTH}/channel`;
+    updateCapacityUI();
+  } catch (error) {
+    console.error(error);
+    statusElement.textContent = 'Error encoding audio: ' + error.message;
+  }
 }
 
 function drawScaledImageToCover(canvas, imageBitmap, scale) {
@@ -864,161 +1072,33 @@ modalPlayBtn.addEventListener('click', () => modalAudio.play());
 modalPauseBtn.addEventListener('click', () => modalAudio.pause());
 modalLoopChk.addEventListener('change', () => { modalAudio.loop = modalLoopChk.checked; });
 
-async function encodeAudio() {
-  const imageFile = document.getElementById('imageInput').files[0];
-  const audioFile = document.getElementById('audioInput').files[0];
-  
-  if (!imageFile || !audioFile) {
-    statusElement.textContent = 'Please select both an image and an audio file.';
-    return;
-  }
-  
-  try {
-    statusElement.textContent = 'Encoding...';
-    downloadStegoBtn.style.display = 'none';
+/* Enhance drag & drop UX for inputs (UI only) */
+(function initDropzones() {
+  const zones = document.querySelectorAll('.drop-wrap[data-drop]');
+  zones.forEach(zone => {
+    const type = zone.getAttribute('data-drop');
+    const input = zone.querySelector('input[type="file"]');
 
-    const [imageBitmap, audioArrayBuffer] = await Promise.all([
-      createImageBitmap(imageFile),
-      audioFile.arrayBuffer()
-    ]);
+    function onDragOver(e){ e.preventDefault(); zone.classList.add('dragover'); }
+    function onDragLeave(){ zone.classList.remove('dragover'); }
+    function onDrop(e){
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (!files || !files.length) return;
+      input.files = files;
 
-    const audioBytes = new Uint8Array(audioArrayBuffer);
-    const header = buildHeader(audioBytes.length, audioFile.type, audioFile.name);
-    const combined = new Uint8Array(header.length + audioBytes.length);
-    combined.set(header, 0);
-    combined.set(audioBytes, header.length);
-
-    // Compute scale to fit combined bytes using LSB capacity
-    const origPixels = imageBitmap.width * imageBitmap.height;
-    const bitsPerPixel = CHANNELS_USED * LSB_DEPTH; // e.g., 3 bits with depth 1
-    const bytesPerPixel = bitsPerPixel / 8;         // e.g., 0.375 bytes/pixel
-    const pixelsNeeded = Math.ceil(combined.length / bytesPerPixel);
-    const scale = Math.sqrt((origPixels + pixelsNeeded) / origPixels);
-
-    const canvas = document.createElement('canvas');
-    const { w, h } = drawScaledImageToCover(canvas, imageBitmap, scale);
-
-    const ctx = canvas.getContext('2d');
-    const imageData = ctx.getImageData(0, 0, w, h);
-
-    // LSB embed across the entire image (appears as subtle uniform grain)
-    embedBitsLSB(imageData, combined, PRNG_SEED);
-    ctx.putImageData(imageData, 0, 0);
-
-    // Preview stego
-    stegoPreviewElement.src = canvas.toDataURL('image/png');
-    stegoPreviewElement.style.display = 'block';
-
-    // Offer download
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        statusElement.textContent = 'Failed to create stego image blob.';
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      // Show preview using object URL (avoid base64 data URLs)
-      stegoPreviewElement.src = url;
-      stegoPreviewElement.style.display = 'block';
-
-      downloadStegoBtn.style.display = 'inline-block';
-      downloadStegoBtn.onclick = () => {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'stego_image.png';
-        a.click();
-        // keep URL a bit longer for preview continuity
-        setTimeout(() => URL.revokeObjectURL(url), 15000);
-      };
-    }, 'image/png');
-
-    statusElement.textContent = `Audio encoded into image successfully! Result size: ${w}×${h} • LSB depth ${LSB_DEPTH}/channel`;
-    updateCapacityUI();
-  } catch (error) {
-    console.error(error);
-    statusElement.textContent = 'Error encoding audio: ' + error.message;
-  }
-}
-
-async function decodeAudio() {
-  const stegoFile = document.getElementById('stegoInput').files[0];
-  
-  if (!stegoFile) {
-    statusElement.textContent = 'Please select a stego image file.';
-    return;
-  }
-  
-  try {
-    statusElement.textContent = 'Decoding...';
-    const image = await createImageBitmap(stegoFile);
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = image.width;
-    canvas.height = image.height;
-    ctx.drawImage(image, 0, 0);
-    
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-
-    // Try LSB-based decoding first
-    const capacityBytes = capacityBytesForDims(canvas.width, canvas.height);
-    const probeLen = Math.min(2048, capacityBytes);
-    let audioData, mimeType = 'audio/mp3', filename = 'decoded-audio.mp3';
-
-    try {
-      const probe = extractBitsLSB(imageData, probeLen, PRNG_SEED);
-      const meta = parseHeader(probe);
-      if (meta) {
-        const totalLen = meta.headerTotal + meta.byteLength;
-        if (totalLen > capacityBytes) throw new Error('Declared length exceeds capacity.');
-        const all = extractBitsLSB(imageData, totalLen, PRNG_SEED);
-        audioData = all.slice(meta.headerTotal, totalLen);
-        mimeType = meta.mime || 'application/octet-stream';
-        const defaultExt = (mimeType.split('/')[1] || 'bin').split(';')[0];
-        filename = meta.name || ('decoded-audio.' + defaultExt);
-        if (!/\.[a-z0-9]+$/i.test(filename)) filename += '.' + defaultExt;
-      } else {
-        throw new Error('No LSB header found, trying legacy decoding.');
-      }
-    } catch (e) {
-      // Fallback to legacy decoding from previous version
-      const data = imageData.data;
-      const audioLength = (data[0] << 16) | (data[1] << 8) | data[2];
-      const totalAvailable = Math.floor(data.length / 4) * 3;
-      if (audioLength <= 0 || audioLength > totalAvailable) {
-        throw new Error('No valid embedded audio found.');
-      }
-      audioData = new Uint8Array(audioLength);
-      for (let i = 0; i < audioLength; i++) {
-        const offset = (i + 1) * 4; // +1 to skip the first pixel
-        audioData[i] = data[offset + (i % 3)];
-      }
-      mimeType = 'audio/mp3';
-      filename = 'decoded-audio.mp3';
+      // Trigger existing flows without changing core logic
+      if (type === 'image') { previewImage(); }
+      if (type === 'audio') { updateCapacityUI(); }
+      if (type === 'stego') { previewStego(); }
     }
 
-    // Create audio blob and play
-    const audioBlob = new Blob([audioData], { type: mimeType });
-    const audioUrl = URL.createObjectURL(audioBlob);
-
-    // Old inline player still works; keep but hide in favor of the popup
-    const audioPlayer = document.getElementById('audioPlayer');
-    audioPlayer.src = audioUrl;
-    audioPlayer.style.display = 'none';
-
-    // Enable legacy download button (kept for continuity)
-    downloadDecodedAnchor.href = audioUrl;
-    downloadDecodedAnchor.download = filename;
-    downloadDecodedBtn.style.display = 'inline-block';
-
-    // Open popup "layer" player using the selected image as the visual layer
-    const imageURL = URL.createObjectURL(stegoFile);
-    openPlayerModal(imageURL, audioUrl, filename, mimeType, audioData.byteLength);
-
-    statusElement.textContent = 'Audio decoded successfully! A popup player has been opened.';
-  } catch (error) {
-    console.error(error);
-    statusElement.textContent = 'Error decoding audio: ' + error.message;
-  }
-}
+    zone.addEventListener('dragover', onDragOver);
+    zone.addEventListener('dragleave', onDragLeave);
+    zone.addEventListener('drop', onDrop);
+  });
+})();
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body></html>
