@@ -160,124 +160,83 @@
     text-decoration: none;
   }
 
-  /* Modal "play from image" decoder layer */
+  /* Modal player popup */
   .modal {
     position: fixed;
     inset: 0;
+    background: rgba(0,0,0,0.6);
     display: none;
     align-items: center;
     justify-content: center;
-    z-index: 1000;
-  }
-  .modal.open { display: flex; }
-
-  .modal::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
+    z-index: 9999;
     backdrop-filter: blur(2px);
   }
-
-  .modal-bg {
-    position: absolute;
-    inset: 0;
-    background-position: center;
-    background-size: cover;
-    filter: blur(12px) brightness(0.7);
-    transform: scale(1.05);
-  }
-
-  .modal-card {
-    position: relative;
+  .modal.open { display: flex; }
+  .modal-content {
     width: min(900px, 92vw);
+    max-height: 90vh;
     background: var(--container-bg);
     color: var(--text-color);
-    border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.35);
     overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-    z-index: 1;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
   }
-
+  .modal-header, .modal-footer {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
   .modal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
     gap: 12px;
-  }
-  .modal-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-weight: bold;
   }
   .modal-body {
+    padding: 12px 16px;
+    overflow: auto;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .modal-close {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-color);
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  .player-layout {
     display: grid;
     grid-template-columns: 1fr;
     gap: 12px;
-    padding: 12px;
   }
-  @media (min-width: 800px) {
-    .modal-body {
-      grid-template-columns: 1.1fr 1fr;
+  @media (min-width: 860px) {
+    .player-layout {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: start;
     }
   }
-  .modal-image-wrap {
-    background: var(--bg-color);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-  }
-  .modal-image {
+  .player-image {
     width: 100%;
-    display: block;
+    max-height: 60vh;
+    object-fit: contain;
+    background: var(--bg-color);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
   }
-  .modal-controls {
+  .player-panel {
     display: grid;
     gap: 12px;
   }
-  .meta {
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .modal-footer {
+  .inline-controls {
     display: flex;
-    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
     align-items: center;
-    padding: 12px 16px;
-    border-top: 1px solid var(--border);
-    gap: 12px;
-  }
-  .icon-btn {
-    background: transparent;
-    color: var(--text-color);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 10px;
-    cursor: pointer;
-  }
-  .close-btn {
-    background: transparent;
-    color: var(--text-color);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 10px;
-    cursor: pointer;
-  }
-  .vis-wrap {
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-    background: var(--bg-color);
-    height: 120px;
-  }
-  canvas#vis {
-    width: 100%;
-    height: 120px;
-    display: block;
   }
 </style>
 </head>
@@ -346,40 +305,36 @@
   </div>
 
   <audio id="audioPlayer" controls style="display:none; margin-top: 20px;"></audio>
-</div>
 
-<!-- Decoder Player Modal -->
-<div id="playerModal" class="modal" aria-hidden="true">
-  <div class="modal-bg" id="playerModalBg"></div>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
-    <div class="modal-header">
-      <div class="modal-title" id="pmTitle">
-        <span>Decoded Audio Player</span>
-        <span id="pmBadges" class="pill"></span>
+  <!-- Modal: Image-layer audio player -->
+  <div class="modal" id="playerModal" aria-hidden="true" role="dialog" aria-label="Audio player">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">Embedded Audio Player</div>
+        <button class="modal-close" id="modalCloseBtn" type="button">Close</button>
       </div>
-      <button class="close-btn" id="pmCloseBtn" title="Close (Esc)">Close</button>
-    </div>
-    <div class="modal-body">
-      <div class="modal-image-wrap">
-        <img id="pmImage" class="modal-image" alt="Stego image preview in player" />
-      </div>
-      <div class="modal-controls">
-        <audio id="pmAudio" controls style="width:100%"></audio>
-        <div class="vis-wrap">
-          <canvas id="vis"></canvas>
+      <div class="modal-body">
+        <div class="player-layout">
+          <img id="modalImage" class="player-image" alt="Stego image preview">
+          <div class="player-panel">
+            <audio id="modalAudio" controls preload="metadata" style="width:100%;"></audio>
+            <div class="inline-controls">
+              <button id="modalPlayBtn" type="button">Play</button>
+              <button id="modalPauseBtn" type="button" class="secondary">Pause</button>
+              <label class="inline">
+                <input type="checkbox" id="modalLoopChk">
+                Loop
+              </label>
+              <a id="modalDownloadLink" class="download">
+                <button type="button" class="secondary">Download Audio</button>
+              </a>
+            </div>
+            <div id="modalMeta" class="hint"></div>
+          </div>
         </div>
-        <div class="meta" id="pmMeta"></div>
-        <div class="inline">
-          <button id="pmDownloadAudio" class="icon-btn">Download Audio</button>
-          <button id="pmDownloadImage" class="icon-btn">Download Image</button>
-        </div>
       </div>
-    </div>
-    <div class="modal-footer">
-      <div class="meta">Tip: This player overlays directly on your image to keep the experience "in-image".</div>
-      <div class="inline">
-        <button id="pmPlayPause" class="button">Play/Pause</button>
-        <button id="pmRestart" class="secondary">Restart</button>
+      <div class="modal-footer">
+        Tip: This plays the audio directly from what was embedded in the image (as a layer). You can close this window and continue.
       </div>
     </div>
   </div>
@@ -684,184 +639,64 @@ function parseHeader(bytes) {
   return { byteLength: len, mime, name, headerTotal: o };
 }
 
-// Modal state
-let pmState = {
-  audioUrl: null,
-  imageUrl: null,
-  filename: 'decoded-audio',
-  mime: 'application/octet-stream',
-  sizeBytes: 0,
-  vis: {
-    ctx: null,
-    an: null,
-    src: null,
-    rafId: null
-  }
-};
+/* Modal refs */
+const playerModal = document.getElementById('playerModal');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+const modalImage = document.getElementById('modalImage');
+const modalAudio = document.getElementById('modalAudio');
+const modalPlayBtn = document.getElementById('modalPlayBtn');
+const modalPauseBtn = document.getElementById('modalPauseBtn');
+const modalLoopChk = document.getElementById('modalLoopChk');
+const modalDownloadLink = document.getElementById('modalDownloadLink');
+const modalMeta = document.getElementById('modalMeta');
 
-function openPlayerModal({ audioUrl, imageUrl, filename, mime, sizeBytes }) {
-  const modal = document.getElementById('playerModal');
-  const modalBg = document.getElementById('playerModalBg');
-  const imgEl = document.getElementById('pmImage');
-  const audioEl = document.getElementById('pmAudio');
-  const badges = document.getElementById('pmBadges');
-  const meta = document.getElementById('pmMeta');
-  const dlA = document.getElementById('pmDownloadAudio');
-  const dlI = document.getElementById('pmDownloadImage');
-  const playPause = document.getElementById('pmPlayPause');
-  const restartBtn = document.getElementById('pmRestart');
+let modalImageURL = null;
+let modalAudioURL = null;
 
-  // Store state for cleanup
-  pmState.audioUrl = audioUrl;
-  pmState.imageUrl = imageUrl;
-  pmState.filename = filename;
-  pmState.mime = mime;
-  pmState.sizeBytes = sizeBytes;
+function openPlayerModal(imageURL, audioURL, filename, mimeType, sizeBytes) {
+  // Clean previous
+  if (modalImageURL && modalImageURL !== imageURL) URL.revokeObjectURL(modalImageURL);
+  if (modalAudioURL && modalAudioURL !== audioURL) URL.revokeObjectURL(modalAudioURL);
 
-  // Set sources
-  imgEl.src = imageUrl;
-  modalBg.style.backgroundImage = `url("${imageUrl}")`;
-  audioEl.src = audioUrl;
+  modalImageURL = imageURL;
+  modalAudioURL = audioURL;
 
-  // Badges and meta
-  badges.textContent = mime;
-  meta.textContent = `${filename} • ${prettyBytes(sizeBytes)} • ${mime}`;
+  modalImage.src = imageURL || '';
+  modalAudio.src = audioURL || '';
+  modalAudio.loop = !!modalLoopChk.checked;
 
-  // Downloads
-  dlA.onclick = () => {
-    const a = document.createElement('a');
-    a.href = audioUrl;
-    a.download = filename;
-    a.click();
-  };
-  dlI.onclick = () => {
-    const a = document.createElement('a');
-    a.href = imageUrl;
-    a.download = 'stego_image.png';
-    a.click();
-  };
+  modalDownloadLink.href = audioURL || '#';
+  modalDownloadLink.download = filename || 'decoded-audio';
 
-  // Controls
-  playPause.onclick = () => {
-    if (audioEl.paused) audioEl.play(); else audioEl.pause();
-  };
-  restartBtn.onclick = () => {
-    audioEl.currentTime = 0;
-    audioEl.play();
-  };
+  modalMeta.textContent = `File: ${filename || 'decoded-audio'} • Type: ${mimeType || 'application/octet-stream'} • Size: ${prettyBytes(sizeBytes || 0)}`;
 
-  // Visualizer
-  startVisualizer(audioEl);
+  playerModal.classList.add('open');
+  playerModal.setAttribute('aria-hidden', 'false');
 
-  // Open
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden', 'false');
-
-  // Auto-play (may be blocked by browser policy; controls will work)
-  audioEl.play().catch(() => {});
+  // Try to autoplay as it's user-initiated (may still be blocked by browser policy)
+  modalAudio.play().catch(() => {
+    // Autoplay blocked; show hint
+    statusElement.textContent = 'Decoded. Press Play in the popup to start audio.';
+  });
 }
 
 function closePlayerModal() {
-  const modal = document.getElementById('playerModal');
-  const audioEl = document.getElementById('pmAudio');
-
-  stopVisualizer();
-
-  // Pause audio
-  audioEl.pause();
-
-  // Close UI
-  modal.classList.remove('open');
-  modal.setAttribute('aria-hidden', 'true');
-
-  // Revoke object URLs if any
-  if (pmState.audioUrl) { URL.revokeObjectURL(pmState.audioUrl); }
-  if (pmState.imageUrl) { URL.revokeObjectURL(pmState.imageUrl); }
-  pmState.audioUrl = pmState.imageUrl = null;
+  modalAudio.pause();
+  playerModal.classList.remove('open');
+  playerModal.setAttribute('aria-hidden', 'true');
+  // Keep object URLs alive until page changes; do not revoke here to keep download working after close
 }
 
-// Visualizer using Web Audio API
-function startVisualizer(audioEl) {
-  const canvas = document.getElementById('vis');
-  const ctx = canvas.getContext('2d');
-  pmState.vis.ctx = ctx;
-
-  // Fit canvas backing store to element size
-  const resize = () => {
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.max(300, Math.floor(rect.width));
-    canvas.height = Math.max(80, Math.floor(rect.height));
-  };
-  resize();
-
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  const ac = new AudioCtx();
-  const src = ac.createMediaElementSource(audioEl);
-  const an = ac.createAnalyser();
-  an.fftSize = 1024;
-  src.connect(an);
-  an.connect(ac.destination);
-  pmState.vis.an = an;
-  pmState.vis.src = src;
-
-  const buffer = new Uint8Array(an.frequencyBinCount);
-
-  const draw = () => {
-    pmState.vis.rafId = requestAnimationFrame(draw);
-    an.getByteFrequencyData(buffer);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Bars
-    const barCount = 64;
-    const step = Math.floor(buffer.length / barCount);
-    const w = canvas.width / barCount;
-    for (let i = 0; i < barCount; i++) {
-      const v = buffer[i * step] / 255;
-      const h = v * (canvas.height - 8);
-      const x = i * w;
-      const y = canvas.height - h;
-      ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#1976d2';
-      ctx.fillRect(x + 1, y, w - 2, h);
-    }
-  };
-  draw();
-
-  // Handle resize
-  pmState.vis._onResize = () => {
-    resize();
-  };
-  window.addEventListener('resize', pmState.vis._onResize);
-}
-
-function stopVisualizer() {
-  const v = pmState.vis;
-  if (!v) return;
-  if (v.rafId) cancelAnimationFrame(v.rafId);
-  if (v.src) try { v.src.disconnect(); } catch {}
-  if (v.an) try { v.an.disconnect(); } catch {}
-  if (v._onResize) window.removeEventListener('resize', v._onResize);
-  pmState.vis = { ctx: null, an: null, src: null, rafId: null };
-}
-
-// Modal bindings
-(function bindModal() {
-  const modal = document.getElementById('playerModal');
-  const closeBtn = document.getElementById('pmCloseBtn');
-
-  // Click outside to close
-  modal.addEventListener('click', (e) => {
-    const card = modal.querySelector('.modal-card');
-    if (!card.contains(e.target)) {
-      closePlayerModal();
-    }
-  });
-  closeBtn.addEventListener('click', closePlayerModal);
-
-  // Esc to close
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('open')) closePlayerModal();
-  });
-})();
+modalCloseBtn.addEventListener('click', closePlayerModal);
+playerModal.addEventListener('click', (e) => {
+  if (e.target === playerModal) closePlayerModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && playerModal.classList.contains('open')) closePlayerModal();
+});
+modalPlayBtn.addEventListener('click', () => modalAudio.play());
+modalPauseBtn.addEventListener('click', () => modalAudio.pause());
+modalLoopChk.addEventListener('change', () => { modalAudio.loop = modalLoopChk.checked; });
 
 async function encodeAudio() {
   const imageFile = document.getElementById('imageInput').files[0];
@@ -889,8 +724,8 @@ async function encodeAudio() {
 
     // Compute scale to fit combined bytes using LSB capacity
     const origPixels = imageBitmap.width * imageBitmap.height;
-    const bitsPerPixel = CHANNELS_USED * LSB_DEPTH;
-    const bytesPerPixel = bitsPerPixel / 8;
+    const bitsPerPixel = CHANNELS_USED * LSB_DEPTH; // e.g., 3 bits with depth 1
+    const bytesPerPixel = bitsPerPixel / 8;         // e.g., 0.375 bytes/pixel
     const pixelsNeeded = Math.ceil(combined.length / bytesPerPixel);
     const scale = Math.sqrt((origPixels + pixelsNeeded) / origPixels);
 
@@ -915,13 +750,18 @@ async function encodeAudio() {
         return;
       }
       const url = URL.createObjectURL(blob);
+      // Show preview using object URL (avoid base64 data URLs)
+      stegoPreviewElement.src = url;
+      stegoPreviewElement.style.display = 'block';
+
       downloadStegoBtn.style.display = 'inline-block';
       downloadStegoBtn.onclick = () => {
         const a = document.createElement('a');
         a.href = url;
         a.download = 'stego_image.png';
         a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        // keep URL a bit longer for preview continuity
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
       };
     }, 'image/png');
 
@@ -992,26 +832,22 @@ async function decodeAudio() {
     // Create audio blob and play
     const audioBlob = new Blob([audioData], { type: mimeType });
     const audioUrl = URL.createObjectURL(audioBlob);
+
+    // Old inline player still works; keep but hide in favor of the popup
     const audioPlayer = document.getElementById('audioPlayer');
     audioPlayer.src = audioUrl;
-    audioPlayer.style.display = 'block';
+    audioPlayer.style.display = 'none';
 
-    // Enable download
+    // Enable legacy download button (kept for continuity)
     downloadDecodedAnchor.href = audioUrl;
     downloadDecodedAnchor.download = filename;
     downloadDecodedBtn.style.display = 'inline-block';
 
-    // Open "play from image" modal layer
-    const imageUrl = URL.createObjectURL(stegoFile);
-    openPlayerModal({
-      audioUrl,
-      imageUrl,
-      filename,
-      mime: mimeType,
-      sizeBytes: audioData.byteLength
-    });
+    // Open popup "layer" player using the selected image as the visual layer
+    const imageURL = URL.createObjectURL(stegoFile);
+    openPlayerModal(imageURL, audioUrl, filename, mimeType, audioData.byteLength);
 
-    statusElement.textContent = 'Audio decoded successfully! Type: ' + mimeType + ' • Size: ' + prettyBytes(audioData.byteLength);
+    statusElement.textContent = 'Audio decoded successfully! A popup player has been opened.';
   } catch (error) {
     console.error(error);
     statusElement.textContent = 'Error decoding audio: ' + error.message;
