@@ -14,7 +14,7 @@ button {
     0 0 0 1px rgba(255,255,255,0.16) inset,
     0 10px 22px rgba(255, 42, 163, 0.35),
     0 0 24px rgba(255,106,213,0.55),
-    0 0 36px rgba(255, 42, 163, 0.35);
+    0 0 36px rgba(255,42,163,0.35);
   text-shadow: 0 0 6px rgba(255,255,255,0.25);
 }
 button:hover {
@@ -110,8 +110,8 @@ input[type="file"] {
 #preview, #stegoPreview {
   display: none;
   width: 100%;
-  height: 100%; /* fill the 600x600 frame */
-  max-height: none; /* remove 320px cap */
+  height: auto;
+  max-height: 320px;
   border-radius: 12px;
   box-shadow: 0 0 0 1px var(--glass-border), 0 8px 18px var(--shadow-1);
 }
