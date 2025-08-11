@@ -24,18 +24,18 @@
   object-fit: contain;
 }
 
-/* Fixed 400x400 preview windows for main previews */
-.preview-wrap .canvas-frame {
-  width: 400px;
-  height: 400px;
-  padding: 0; /* ensure the visible window is exactly 400x400 */
+/* --- Override: Fix encode previews to 400×400 regardless of image size --- */
+.canvas-frame {
+  width: 400px !important;
+  height: 400px !important;
+  aspect-ratio: auto !important;
+  margin: 0 auto;
   display: grid;
   place-items: center;
-  margin: 0 auto; /* center within the card */
 }
-.preview-wrap #preview,
-.preview-wrap #stegoPreview {
-  width: 100%;
-  height: 100%;
-  display: block;
+#preview, #stegoPreview {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  object-fit: contain;
 }
