@@ -31,8 +31,8 @@
   --bg-color: #f8fafc;
   --container-bg: rgba(255,255,255,0.7);
   --text-color: #0f172a;
-  --button-bg: #22c55e;
-  --button-hover: #16a34a;
+  --button-bg: #ff2aa3; /* hot pink magenta */
+  --button-hover: #e0128f; /* deeper magenta */
   --muted: #475569;
   --accent: #2563eb;
   --border: rgba(100, 116, 139, 0.35);
@@ -45,8 +45,8 @@ body.dark-mode {
   --bg-color: #080c18;
   --container-bg: rgba(18, 23, 42, 0.65);
   --text-color: #e5e7eb;
-  --button-bg: #22c55e;
-  --button-hover: #16a34a;
+  --button-bg: #ff2aa3; /* hot pink magenta */
+  --button-hover: #e0128f; /* deeper magenta */
   --muted: #9aa0a6;
   --accent: #60a5fa;
   --border: rgba(45, 58, 86, 0.55);
@@ -64,4 +64,3 @@ body.dark-mode {
              radial-gradient(1000px 700px at 110% 30%, rgba(6,95,70,0.28), transparent 55%),
              radial-gradient(1200px 600px at 50% 120%, rgba(0,245,212,0.28), transparent 60%);
 }
-
