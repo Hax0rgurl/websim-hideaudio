@@ -64,6 +64,10 @@ const overlayCloseBtn = document.getElementById('overlayCloseBtn');
 const openOverlayBtn = document.getElementById('openOverlayBtn');
 const overlayPreviewCanvas = document.getElementById('overlayPreviewCanvas');
 
+// Also wire top-of-page quick tool buttons
+const openCropBtnTop = document.getElementById('openCropBtnTop');
+const openOverlayBtnTop = document.getElementById('openOverlayBtnTop');
+
 const qrEnableChk = document.getElementById('qrEnableChk');
 const qrCornerSel = document.getElementById('qrCornerSel');
 const qrUrlInput = document.getElementById('qrUrlInput');
@@ -270,6 +274,7 @@ async function confirmCrop() {
 
 // Cropper controls
 openCropBtn.addEventListener('click', openCropper);
+openCropBtnTop && openCropBtnTop.addEventListener('click', openCropper);
 cropCloseBtn.addEventListener('click', closeCropperModal);
 cropModal.addEventListener('click', (e) => { if (e.target === cropModal) closeCropperModal(); });
 cropZoomInBtn.addEventListener('click', () => { if (cropper) { cropper.zoom(0.1); updateCropMeta(); } });
@@ -386,6 +391,7 @@ function closeOverlays() {
   overlayModal.setAttribute('aria-hidden', 'true');
 }
 openOverlayBtn.addEventListener('click', openOverlays);
+openOverlayBtnTop && openOverlayBtnTop.addEventListener('click', openOverlays);
 overlayCloseBtn.addEventListener('click', closeOverlays);
 overlayModal.addEventListener('click', (e) => { if (e.target === overlayModal) closeOverlays(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlayModal.classList.contains('open')) closeOverlays(); });
@@ -587,7 +593,9 @@ async function applyOverlays() {
     const url = (qrUrlInput.value || 'https://hideaudio.on.websim.com/').trim();
     const side = Math.max(24, Math.round(Math.min(c.width, c.height) * (Number(qrSizeRange.value) / 100)));
     const qrCanvas = await makeQRCanvas(side, url, Number(qrOpacityRange.value) / 100);
-    const { x, y } = placeByCorner(ctx, qrCornerSel.value, side, side, Number(qrMarginRange.value));
+    const margin = Number(qrMarginRange.value);
+    const corner = qrCornerSel.value;
+    const { x, y } = placeByCorner(ctx, corner, side, side, margin);
     ctx.drawImage(qrCanvas, x, y);
   }
 

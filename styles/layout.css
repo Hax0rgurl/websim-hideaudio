@@ -195,3 +195,32 @@
   text-align: center;
   text-shadow: 0 1px 0 var(--glass-highlight), 0 0 12px rgba(255,106,213,0.25);
 }
+
+/* Quick Tools Bar (sticky, under header) */
+.tools-bar {
+  width: min(1100px, 100%);
+  position: sticky;
+  top: 10px;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 8px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in oklab, var(--glass-border), var(--vw-cyan) 30%);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--glass-elev), white 4%), color-mix(in oklab, var(--glass-bg), transparent 0%));
+  box-shadow:
+    0 1px 0 var(--glass-highlight) inset,
+    0 12px 28px var(--shadow-1),
+    0 0 26px rgba(255,106,213,0.14),
+    0 0 44px rgba(0,245,212,0.12);
+  backdrop-filter: blur(10px) saturate(1.08);
+}
+.tools-left { display: inline-flex; gap: 8px; align-items: center; }
+.tools-hint {
+  font-size: 12px;
+  color: color-mix(in oklab, var(--muted), var(--vw-pink) 25%);
+  text-shadow: 0 0 6px rgba(110,231,255,0.25);
+}
