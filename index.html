@@ -2,29 +2,23 @@
   <head>
     <base href="https://webcreationengine.com/">
     <title>Advanced Audio Steganography with Dark Mode</title>
-
-    <!-- Import map to keep module specifiers clean -->
-    <script type="importmap">
-      {
-        "imports": {
-          "app/": "./js/"
-        }
-      }
-    </script>
-
-    <!-- External fonts remain the same -->
-    <link href="https://fonts.googleapis.com/css2?family=Zen+Dots&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-
-    <!-- Refactored styles moved out of index.html -->
-    <!-- tombstone: // removed massive inline <style> ... </style> CSS block -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="./styles.css">
+    <script type="importmap">
+    {
+      "imports": {
+        "utils": "./src/utils.js",
+        "stego": "./src/stego.js",
+        "ui": "./src/ui.js"
+      }
+    }
+    </script>
   </head>
   <body>
     <div class="vw-grid"></div>
     <div class="vw-sun"></div>
     <div class="vw-scan"></div>
     <div class="vw-noise"></div>
-
     <div class="app-header">
       <div class="brand">
         <div class="brand-badge">AS</div>
@@ -53,7 +47,7 @@
             <div class="card">
               <div class="label">Cover Image</div>
               <div class="drop-wrap">
-                <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+                <input type="file" id="imageInput" accept="image/*">
                 <div class="drop-hint">Choose a high-resolution image for more capacity.</div>
               </div>
               <div id="imageInfo" class="hint"></div>
@@ -69,7 +63,7 @@
             <div class="card">
               <div class="label">Audio to Hide</div>
               <div class="drop-wrap">
-                <input type="file" id="audioInput" accept="audio/*" onchange="updateCapacityUI()">
+                <input type="file" id="audioInput" accept="audio/*">
                 <div class="drop-hint">Any common format works (mp3, m4a, wav, ogg, etc.).</div>
               </div>
               <div id="audioInfo" class="hint"></div>
@@ -77,7 +71,7 @@
           </div>
 
           <div class="inline" style="margin-top:8px;">
-            <button onclick="encodeAudio()">Encode Audio into Image</button>
+            <button id="encodeBtn" type="button">Encode Audio into Image</button>
             <button class="secondary" id="downloadStegoBtn" style="display:none;">Download Stego Image</button>
           </div>
 
@@ -109,14 +103,14 @@
             <div class="card">
               <div class="label">Stego Image (to decode)</div>
               <div class="drop-wrap">
-                <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()">
+                <input type="file" id="stegoInput" accept="image/*">
                 <div class="drop-hint">Select a previously generated stego image.</div>
               </div>
             </div>
             <div class="card">
               <div class="label">Actions</div>
               <div class="inline" style="margin-top:6px;">
-                <button onclick="decodeAudio()">Decode Audio from Image</button>
+                <button id="decodeBtn" type="button">Decode Audio from Image</button>
                 <a id="downloadDecodedBtn" class="download">
                   <button class="secondary" type="button" style="display:none;">Download Decoded Audio</button>
                 </a>
@@ -168,11 +162,9 @@
       Built for seamless, subtle audio-in-image workflows. Your selections stay local in the browser.
     </div>
 
-    <!-- Refactored scripts moved out of index.html -->
-    <!-- tombstone: // removed massive inline <script> ... </script> JS block -->
-
-    <!-- Main entry -->
-    <script type="module" src="app/main.js"></script>
+    <script type="module">
+      import "ui";
+    </script>
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
