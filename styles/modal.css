@@ -98,3 +98,21 @@
   flex-wrap: wrap;
   align-items: center;
 }
+
+/* Overlay preview framing (forces 1:1) */
+.overlay-preview-wrap { display: grid; gap: 8px; }
+.square-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(180deg, rgba(148,163,184,0.08), transparent 50%);
+  border-radius: 12px;
+  border: 1px dashed color-mix(in oklab, var(--glass-border), var(--vw-pink) 28%);
+  overflow: hidden;
+  box-shadow: 0 1px 0 var(--glass-highlight) inset, 0 12px 24px var(--shadow-1);
+}
+.square-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

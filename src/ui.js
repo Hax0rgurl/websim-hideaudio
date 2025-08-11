@@ -13,7 +13,6 @@ import {
   buildHeader, parseHeader
 } from "stego";
 import Cropper from "cropperjs";
-import QRCode from "qrcode";
 
 // DOM refs
 const statusElement = document.getElementById('status');
@@ -59,31 +58,32 @@ const cropCenterBtn = document.getElementById('cropCenterBtn');
 const cropConfirmBtn = document.getElementById('cropConfirmBtn');
 const cropMeta = document.getElementById('cropMeta');
 
-// Overlay (QR & Label) modal refs
+// Overlay modal refs
 const overlayModal = document.getElementById('overlayModal');
 const overlayCloseBtn = document.getElementById('overlayCloseBtn');
 const openOverlayBtn = document.getElementById('openOverlayBtn');
 const overlayPreviewCanvas = document.getElementById('overlayPreviewCanvas');
 
-const overlayEnableChk = document.getElementById('overlayEnableChk');
-const overlayUrlInput = document.getElementById('overlayUrlInput');
-const overlayApplyBtn = document.getElementById('overlayApplyBtn');
-const overlayCornerBtns = Array.from(document.querySelectorAll('.overlay-corner-btn'));
+const qrEnableChk = document.getElementById('qrEnableChk');
+const qrCornerSel = document.getElementById('qrCornerSel');
+const qrUrlInput = document.getElementById('qrUrlInput');
+const qrSizeRange = document.getElementById('qrSizeRange');
+const qrMarginRange = document.getElementById('qrMarginRange');
+const qrOpacityRange = document.getElementById('qrOpacityRange');
 
-const overlayQrSizeRange = document.getElementById('overlayQrSizeRange');
-const overlayQrSizeLabel = document.getElementById('overlayQrSizeLabel');
-const overlayMarginRange = document.getElementById('overlayMarginRange');
-const overlayMarginLabel = document.getElementById('overlayMarginLabel');
+const textEnableChk = document.getElementById('textEnableChk');
+const textPositionSel = document.getElementById('textPositionSel');
+const textContentInput = document.getElementById('textContentInput');
+const fontFamilySel = document.getElementById('fontFamilySel');
+const fontWeightSel = document.getElementById('fontWeightSel');
+const fontSizeRange = document.getElementById('fontSizeRange');
+const lineHeightRange = document.getElementById('lineHeightRange');
+const fontColorInput = document.getElementById('fontColorInput');
+const neonGlowChk = document.getElementById('neonGlowChk');
+const textMarginRange = document.getElementById('textMarginRange');
 
-const overlayText1 = document.getElementById('overlayText1');
-const overlayText2 = document.getElementById('overlayText2');
-const overlayFontSelect = document.getElementById('overlayFontSelect');
-const overlayFontSizeRange = document.getElementById('overlayFontSizeRange');
-const overlayFontSizeLabel = document.getElementById('overlayFontSizeLabel');
-const overlayTextColor = document.getElementById('overlayTextColor');
-const overlayGlowColor = document.getElementById('overlayGlowColor');
-const overlayStrokeWidth = document.getElementById('overlayStrokeWidth');
-const overlayStrokeLabel = document.getElementById('overlayStrokeLabel');
+const applyOverlaysBtn = document.getElementById('applyOverlaysBtn');
+const resetOverlaysBtn = document.getElementById('resetOverlaysBtn');
 
 // State for cropping/encoding
 let currentImageObjectURL = null;
@@ -92,22 +92,9 @@ let croppedImageBitmap = null;
 let originalImageDims = null;
 let cropper = null;
 
-// Overlay state
-const defaultOverlay = {
-  enabled: false,
-  url: 'https://hideaudio.on.websim.com/',
-  corner: 'bottom-right',
-  qrSizePct: 14,       // % of image width
-  marginPct: 2,        // % of image width
-  text1: '',
-  text2: '',
-  font: 'Inter',
-  fontSizePct: 3,      // % of image width
-  textColor: '#ffffff',
-  glowColor: '#ff2aa3',
-  strokeWidth: 2
-};
-let overlaySettings = { ...defaultOverlay };
+// State: cropped base and branded (overlaid) result
+let baseCroppedBitmap = null; // square cropped without overlays
+let brandedBitmap = null;     // square with overlays baked
 
 // Theme persistence
 darkModeToggle.addEventListener('click', () => {
@@ -148,247 +135,33 @@ darkModeToggle.addEventListener('click', () => {
   activate(pref === 'decode' ? 'decode' : 'encode');
 })();
 
-// Load Google Font dynamically
-const loadedFonts = new Set();
-function ensureGoogleFont(fontFamily) {
-  if (!fontFamily || fontFamily === 'Inter' || loadedFonts.has(fontFamily)) return Promise.resolve();
-  const id = `gf-${fontFamily.replace(/\s+/g, '-')}`;
-  if (!document.getElementById(id)) {
-    const link = document.createElement('link');
-    link.id = id;
-    link.rel = 'stylesheet';
-    const familyParam = fontFamily.replace(/ /g, '+');
-    link.href = `https://fonts.googleapis.com/css2?family=${familyParam}&display=swap`;
-    document.head.appendChild(link);
-  }
-  loadedFonts.add(fontFamily);
-  return document.fonts.load(`16px "${fontFamily}"`).catch(() => {});
-}
-
-// Open/close overlay modal
-function openOverlayModal() {
-  syncOverlayUIFromState();
-  overlayModal.classList.add('open');
-  overlayModal.setAttribute('aria-hidden', 'false');
-  renderOverlayPreview();
-}
-function closeOverlayModal() {
-  overlayModal.classList.remove('open');
-  overlayModal.setAttribute('aria-hidden', 'true');
-}
-openOverlayBtn.addEventListener('click', openOverlayModal);
-overlayCloseBtn.addEventListener('click', closeOverlayModal);
-overlayModal.addEventListener('click', (e) => { if (e.target === overlayModal) closeOverlayModal(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlayModal.classList.contains('open')) closeOverlayModal(); });
-
-// Overlay UI events
-overlayCornerBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    overlaySettings.corner = btn.dataset.corner;
-    setCornerActive(overlaySettings.corner);
-    renderOverlayPreview();
-  });
-});
-[
-  overlayEnableChk, overlayUrlInput, overlayQrSizeRange, overlayMarginRange,
-  overlayText1, overlayText2, overlayFontSelect, overlayFontSizeRange,
-  overlayTextColor, overlayGlowColor, overlayStrokeWidth
-].forEach(el => {
-  el.addEventListener('input', () => {
-    syncOverlayStateFromUI();
-    overlayQrSizeLabel.textContent = `${overlaySettings.qrSizePct}%`;
-    overlayMarginLabel.textContent = `${overlaySettings.marginPct}%`;
-    overlayFontSizeLabel.textContent = `${overlaySettings.fontSizePct}%`;
-    overlayStrokeLabel.textContent = `${overlaySettings.strokeWidth}px`;
-    renderOverlayPreview();
-  });
-});
-
-function setCornerActive(corner) {
-  overlayCornerBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.corner === corner));
-}
-function syncOverlayUIFromState() {
-  overlayEnableChk.checked = overlaySettings.enabled;
-  overlayUrlInput.value = overlaySettings.url || defaultOverlay.url;
-  overlayQrSizeRange.value = overlaySettings.qrSizePct;
-  overlayQrSizeLabel.textContent = `${overlaySettings.qrSizePct}%`;
-  overlayMarginRange.value = overlaySettings.marginPct;
-  overlayMarginLabel.textContent = `${overlaySettings.marginPct}%`;
-  overlayText1.value = overlaySettings.text1;
-  overlayText2.value = overlaySettings.text2;
-  overlayFontSelect.value = overlaySettings.font;
-  overlayFontSizeRange.value = overlaySettings.fontSizePct;
-  overlayFontSizeLabel.textContent = `${overlaySettings.fontSizePct}%`;
-  overlayTextColor.value = overlaySettings.textColor;
-  overlayGlowColor.value = overlaySettings.glowColor;
-  overlayStrokeWidth.value = overlaySettings.strokeWidth;
-}
-function syncOverlayStateFromUI() {
-  overlaySettings.enabled = overlayEnableChk.checked;
-  overlaySettings.url = overlayUrlInput.value || defaultOverlay.url;
-  overlaySettings.qrSizePct = parseInt(overlayQrSizeRange.value, 10);
-  overlaySettings.marginPct = parseInt(overlayMarginRange.value, 10);
-  overlaySettings.text1 = overlayText1.value || '';
-  overlaySettings.text2 = overlayText2.value || '';
-  overlaySettings.font = overlayFontSelect.value;
-  overlaySettings.fontSizePct = parseInt(overlayFontSizeRange.value, 10);
-  overlaySettings.textColor = overlayTextColor.value;
-  overlaySettings.glowColor = overlayGlowColor.value;
-  overlaySettings.strokeWidth = parseInt(overlayStrokeWidth.value, 10);
-}
-
-function saveOverlaySettings() {
-  localStorage.setItem('astg-overlay', JSON.stringify(overlaySettings));
-}
-function loadOverlaySettings() {
-  try {
-    const raw = localStorage.getItem('astg-overlay');
-    if (!raw) return;
-    const obj = JSON.parse(raw);
-    overlaySettings = { ...defaultOverlay, ...obj };
-  } catch {}
-}
-loadOverlaySettings();
-
-// Compute active image bitmap for preview rendering
-async function getActiveBitmapForPreview() {
-  if (croppedImageBitmap) return croppedImageBitmap;
-  const imgFile = imageInput.files[0];
-  if (imgFile) {
-    // Quick center square (no upscaling) for preview
-    const tmp = await createImageBitmap(imgFile);
-    const side = Math.min(tmp.width, tmp.height);
-    const outSide = Math.min(1000, side);
-    const sx = Math.floor((tmp.width - side) / 2);
-    const sy = Math.floor((tmp.height - side) / 2);
-    const c = document.createElement('canvas');
-    c.width = outSide; c.height = outSide;
-    c.getContext('2d').drawImage(tmp, sx, sy, side, side, 0, 0, outSide, outSide);
-    return await createImageBitmap(c);
-  }
-  return null;
-}
-
-// Render overlay preview
-async function renderOverlayPreview() {
-  const ctxCanvas = overlayPreviewCanvas;
-  const bmp = await getActiveBitmapForPreview();
-  const w = bmp ? bmp.width : 600;
-  const h = bmp ? bmp.height : 600;
-  ctxCanvas.width = w;
-  ctxCanvas.height = h;
-  const ctx = ctxCanvas.getContext('2d');
-  ctx.clearRect(0, 0, w, h);
-
-  if (bmp) {
-    ctx.drawImage(bmp, 0, 0, w, h);
-  } else {
-    // placeholder gradient
-    const grd = ctx.createLinearGradient(0, 0, w, h);
-    grd.addColorStop(0, '#1e293b');
-    grd.addColorStop(1, '#0f172a');
-    ctx.fillStyle = grd;
-    ctx.fillRect(0, 0, w, h);
-  }
-
-  if (!overlaySettings.enabled) return;
-
-  // Draw overlay onto preview
-  await ensureGoogleFont(overlaySettings.font);
-  await drawOverlay(ctx, w, h, overlaySettings);
-}
-
-// Core overlay drawing
-async function drawOverlay(ctx, w, h, settings) {
-  const qrSide = Math.round((settings.qrSizePct / 100) * w);
-  const margin = Math.round((settings.marginPct / 100) * w);
-  const fontPx = Math.max(10, Math.round((settings.fontSizePct / 100) * w));
-
-  // Generate QR to offscreen canvas
-  const qrCanvas = document.createElement('canvas');
-  qrCanvas.width = qrSide;
-  qrCanvas.height = qrSide;
-  // Using high correction for scannability after LSB tweaks
-  await QRCode.toCanvas(qrCanvas, settings.url || defaultOverlay.url, {
-    width: qrSide,
-    margin: 1,
-    errorCorrectionLevel: 'Q'
-  });
-
-  // Compute anchor point
-  let x = margin;
-  let y = margin;
-  if (settings.corner.includes('right')) x = w - margin - qrSide;
-  if (settings.corner.includes('bottom')) y = h - margin - qrSide;
-
-  // Draw a soft glass behind QR/text to ensure contrast
-  const pad = Math.round(qrSide * 0.12);
-  const blockW = qrSide + pad * 2;
-  // Estimate text block height
-  const hasText = (settings.text1 && settings.text1.trim()) || (settings.text2 && settings.text2.trim());
-  const textLines = [settings.text1, settings.text2].filter(Boolean);
-  const lineHeight = Math.round(fontPx * 1.2);
-  const textPadding = hasText ? pad : 0;
-  const blockH = qrSide + pad * 2 + (hasText ? (textPadding + lineHeight * textLines.length) : 0);
-
-  let bx = x - pad;
-  let by = y - pad;
-  if (settings.corner.includes('bottom')) by = y - pad - (hasText ? 0 : 0);
-  if (settings.corner.includes('right')) bx = x - pad;
-
-  ctx.save();
-  ctx.globalAlpha = 0.38;
-  ctx.fillStyle = '#0b1022';
-  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-  roundRect(ctx, bx, by, blockW, blockH, Math.max(8, Math.floor(pad * 0.6)), true, true);
-  ctx.restore();
-
-  // Draw QR
-  ctx.drawImage(qrCanvas, x, y, qrSide, qrSide);
-
-  // Draw text below QR (inside the same block)
-  if (hasText) {
-    const tx = x + Math.round(qrSide / 2);
-    const tyStart = y + qrSide + textPadding;
-    ctx.font = `${fontPx}px "${settings.font}", Inter, system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-
-    // Outer glow
-    ctx.save();
-    ctx.shadowColor = settings.glowColor || '#ff2aa3';
-    ctx.shadowBlur = Math.max(6, Math.round(fontPx * 0.6));
-    ctx.fillStyle = settings.textColor || '#ffffff';
-    textLines.forEach((line, i) => {
-      ctx.fillText(line, tx, tyStart + i * lineHeight);
-    });
-    ctx.restore();
-
-    // Stroke and fill for crispness
-    if (settings.strokeWidth > 0) {
-      ctx.lineWidth = settings.strokeWidth;
-      ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-      textLines.forEach((line, i) => {
-        ctx.strokeText(line, tx, tyStart + i * lineHeight);
-      });
-    }
-    ctx.fillStyle = settings.textColor || '#ffffff';
-    textLines.forEach((line, i) => {
-      ctx.fillText(line, tx, tyStart + i * lineHeight);
+// Image previews
+function previewImage() {
+  const file = imageInput.files[0];
+  cleanupCroppedState();
+  if (file) {
+    if (currentImageObjectURL) URL.revokeObjectURL(currentImageObjectURL);
+    currentImageObjectURL = URL.createObjectURL(file);
+    previewElement.src = currentImageObjectURL;
+    previewElement.style.display = 'block';
+    getImageDimsFromFile(file).then(({width, height}) => {
+      originalImageDims = { width, height };
+      imageInfo.textContent = `Original size: ${width}×${height}`;
+      updateCapacityUI();
+    }).catch(() => {
+      imageInfo.textContent = '';
     });
   }
 }
 
-function roundRect(ctx, x, y, w, h, r, fill, stroke) {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + w, y, x + w, y + h, radius);
-  ctx.arcTo(x + w, y + h, x, y + h, radius);
-  ctx.arcTo(x, y + h, x, y, radius);
-  ctx.arcTo(x, y, x + w, y, radius);
-  if (fill) ctx.fill();
-  if (stroke) ctx.stroke();
+// Stego preview unchanged
+function previewStego() {
+  const file = stegoInput.files[0];
+  if (file) {
+    const url = URL.createObjectURL(file);
+    stegoPreviewElement.src = url;
+    stegoPreviewElement.style.display = 'block';
+  }
 }
 
 // Cropper helpers
@@ -446,6 +219,8 @@ function cleanupCroppedState() {
   if (croppedBlob) URL.revokeObjectURL(croppedImageBitmap?.src || '');
   croppedBlob = null;
   croppedImageBitmap = null;
+  baseCroppedBitmap = null;
+  brandedBitmap = null;
 }
 
 // Handle crop confirm
@@ -483,7 +258,10 @@ async function confirmCrop() {
     previewElement.style.display = 'block';
     imageInfo.textContent = `Cropped size: ${outSize}×${outSize}`;
     // Prepare ImageBitmap for encode capacity and processing
-    croppedImageBitmap = await createImageBitmap(blob);
+    const bmp = await createImageBitmap(blob);
+    baseCroppedBitmap = bmp;
+    croppedImageBitmap = bmp; // start from base crop
+    brandedBitmap = null;     // reset overlays on new crop
     updateCapacityUI();
     closeCropperModal();
     statusElement.textContent = 'Crop saved.';
@@ -592,7 +370,295 @@ modalPlayBtn.addEventListener('click', () => modalAudio.play());
 modalPauseBtn.addEventListener('click', () => modalAudio.pause());
 modalLoopChk.addEventListener('change', () => { modalAudio.loop = modalLoopChk.checked; });
 
-// Encode modification: draw overlay BEFORE embedding
+// Overlay modal
+function openOverlays() {
+  const img = getActiveBitmapForOverlay();
+  if (!img) {
+    statusElement.textContent = 'Please select or crop an image first.';
+    return;
+  }
+  renderOverlayPreview();
+  overlayModal.classList.add('open');
+  overlayModal.setAttribute('aria-hidden', 'false');
+}
+function closeOverlays() {
+  overlayModal.classList.remove('open');
+  overlayModal.setAttribute('aria-hidden', 'true');
+}
+openOverlayBtn.addEventListener('click', openOverlays);
+overlayCloseBtn.addEventListener('click', closeOverlays);
+overlayModal.addEventListener('click', (e) => { if (e.target === overlayModal) closeOverlays(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlayModal.classList.contains('open')) closeOverlays(); });
+
+// Helper: get active base image (prefer branded if exists for preview, but base for editing depends)
+function getActiveBitmapForOverlay() {
+  // For editing overlays, start from the latest base (if we have branded, still use branded as base so overlays stack)
+  // But to allow "Reset Overlays", keep baseCroppedBitmap separate.
+  return brandedBitmap || croppedImageBitmap || baseCroppedBitmap || null;
+}
+
+// Ensure previews are square on load if not already
+function ensureSquarePreviewFrame() {
+  // If preview shows non-square src, it's okay; CSS forces square frame with contain
+}
+
+// Dynamic Google Font loader
+const loadedFonts = new Set();
+function loadGoogleFont(family) {
+  if (!family || loadedFonts.has(family)) return;
+  const link = document.createElement('link');
+  const urlFamily = family.replace(/ /g, '+');
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.com/css2?family=${urlFamily}:wght@400;700;900&display=swap`;
+  document.head.appendChild(link);
+  loadedFonts.add(family);
+}
+
+// Compute placement rect by corner + margin and target size
+function placeByCorner(ctx, corner, elemW, elemH, marginPx) {
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  let x = marginPx, y = marginPx;
+  if (corner.includes('right')) x = W - marginPx - elemW;
+  if (corner.includes('bottom')) y = H - marginPx - elemH;
+  return { x, y };
+}
+
+// Render QR to an offscreen canvas
+async function makeQRCanvas(sidePx, url, opacity = 1) {
+  const c = document.createElement('canvas');
+  c.width = sidePx;
+  c.height = sidePx;
+  // Use window.QRCode (UMD)
+  if (!window.QRCode) return c;
+  await new Promise((resolve, reject) => {
+    window.QRCode.toCanvas(
+      c,
+      url || 'https://hideaudio.on.websim.com/',
+      {
+        errorCorrectionLevel: 'M',
+        margin: 0,
+        color: { dark: '#000000FF', light: '#FFFFFFFF' }
+      },
+      (err) => (err ? reject(err) : resolve())
+    );
+  });
+  if (opacity < 1) {
+    const ctx = c.getContext('2d');
+    const imgData = ctx.getImageData(0, 0, c.width, c.height);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      d[i + 3] = Math.round(d[i + 3] * opacity);
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+  return c;
+}
+
+// Draw text block
+function drawTextBlock(ctx, lines, opts) {
+  const {
+    fontFamily, fontWeight, fontSize, lineHeight, color, neon, position, margin
+  } = opts;
+
+  const fam = fontFamily ? `"${fontFamily}", Inter, system-ui, sans-serif` : 'Inter, system-ui, sans-serif';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = color || '#ffffff';
+  ctx.strokeStyle = color || '#ffffff';
+  ctx.lineJoin = 'round';
+
+  const lh = (lineHeight || 1.2);
+  const sizes = [];
+  ctx.font = `${fontWeight || 700} ${fontSize}px ${fam}`;
+  let blockW = 0;
+  let blockH = 0;
+  for (const line of lines) {
+    const m = ctx.measureText(line);
+    blockW = Math.max(blockW, m.width);
+    sizes.push(m.width);
+  }
+  blockH = Math.ceil(lines.length * fontSize * lh);
+
+  let x = margin, y = margin;
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+
+  if (position.includes('right')) x = W - margin - blockW;
+  if (position.includes('bottom')) y = H - margin - blockH;
+  if (position === 'center') {
+    x = (W - blockW) / 2;
+    y = (H - blockH) / 2;
+  }
+
+  // Neon glow
+  if (neon) {
+    ctx.shadowColor = color || '#ffffff';
+    ctx.shadowBlur = Math.round(fontSize * 0.5);
+    ctx.lineWidth = Math.max(1, Math.round(fontSize * 0.08));
+  } else {
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 0;
+  }
+
+  let ty = y;
+  for (const line of lines) {
+    if (neon && ctx.lineWidth > 0) {
+      ctx.strokeText(line, x, ty);
+    }
+    ctx.fillText(line, x, ty);
+    ty += Math.round(fontSize * lh);
+  }
+}
+
+// Render overlay preview (live)
+async function renderOverlayPreview() {
+  const img = getActiveBitmapForOverlay();
+  if (!img) return;
+
+  // Size preview canvas to a square that matches aspect but scaled to container
+  const c = overlayPreviewCanvas;
+  // Use devicePixelRatio for crisp preview
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cssSize = c.getBoundingClientRect().width || 400;
+  c.width = Math.round(cssSize * dpr);
+  c.height = c.width; // square
+
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  // Draw base image into square canvas, covering fully (since base is square already, just fit)
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0, img.width, img.height, 0, 0, c.width, c.height);
+
+  // QR overlay
+  if (qrEnableChk.checked) {
+    const url = (qrUrlInput.value || 'https://hideaudio.on.websim.com/').trim();
+    const sizePct = Number(qrSizeRange.value) / 100; // percentage of min dimension
+    const side = Math.max(24, Math.round(c.width * sizePct));
+    const qrCanvas = await makeQRCanvas(side, url, Number(qrOpacityRange.value) / 100);
+    const margin = Number(qrMarginRange.value) * dpr;
+    const corner = qrCornerSel.value;
+    const { x, y } = placeByCorner(ctx, corner, side, side, margin);
+    ctx.drawImage(qrCanvas, x, y);
+  }
+
+  // Text overlay
+  if (textEnableChk.checked) {
+    const lines = textContentInput.value
+      .split('\n')
+      .map(s => s.trim())
+      .filter(Boolean)
+      .slice(0, 4); // max 4 lines
+    if (lines.length > 0) {
+      const family = fontFamilySel.value || '';
+      if (family) loadGoogleFont(family);
+      const opts = {
+        fontFamily: family,
+        fontWeight: fontWeightSel.value || '700',
+        fontSize: Math.round(Number(fontSizeRange.value) * dpr),
+        lineHeight: Number(lineHeightRange.value) / 100,
+        color: fontColorInput.value || '#ffffff',
+        neon: neonGlowChk.checked,
+        position: textPositionSel.value,
+        margin: Number(textMarginRange.value) * dpr
+      };
+      drawTextBlock(ctx, lines, opts);
+    }
+  }
+}
+
+// Apply overlays and bake into working image (croppedImageBitmap)
+async function applyOverlays() {
+  const base = croppedImageBitmap || baseCroppedBitmap;
+  if (!base) {
+    statusElement.textContent = 'Please crop or select an image first.';
+    return;
+  }
+  // Bake at full base resolution to preserve quality
+  const c = document.createElement('canvas');
+  c.width = base.width;
+  c.height = base.height;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(base, 0, 0);
+
+  // QR
+  if (qrEnableChk.checked) {
+    const url = (qrUrlInput.value || 'https://hideaudio.on.websim.com/').trim();
+    const side = Math.max(24, Math.round(Math.min(c.width, c.height) * (Number(qrSizeRange.value) / 100)));
+    const qrCanvas = await makeQRCanvas(side, url, Number(qrOpacityRange.value) / 100);
+    const { x, y } = placeByCorner(ctx, qrCornerSel.value, side, side, Number(qrMarginRange.value));
+    ctx.drawImage(qrCanvas, x, y);
+  }
+
+  // Text
+  if (textEnableChk.checked) {
+    const lines = textContentInput.value
+      .split('\n')
+      .map(s => s.trim())
+      .filter(Boolean)
+      .slice(0, 6);
+    if (lines.length > 0) {
+      const fam = fontFamilySel.value || '';
+      if (fam) loadGoogleFont(fam);
+      const opts = {
+        fontFamily: fam,
+        fontWeight: fontWeightSel.value || '700',
+        fontSize: Math.round(Number(fontSizeRange.value)),
+        lineHeight: Number(lineHeightRange.value) / 100,
+        color: fontColorInput.value || '#ffffff',
+        neon: neonGlowChk.checked,
+        position: textPositionSel.value,
+        margin: Number(textMarginRange.value)
+      };
+      drawTextBlock(ctx, lines, opts);
+    }
+  }
+
+  // Update working bitmap and preview
+  const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
+  if (blob) {
+    const bitmap = await createImageBitmap(blob);
+    brandedBitmap = bitmap;
+    croppedImageBitmap = bitmap; // treat as active working image
+    const url = URL.createObjectURL(blob);
+    previewElement.src = url;
+    previewElement.style.display = 'block';
+    imageInfo.textContent = `Overlays baked • Working size: ${bitmap.width}×${bitmap.height}`;
+    updateCapacityUI();
+    statusElement.textContent = 'Overlay applied. Your photo is complete.';
+    closeOverlays();
+  } else {
+    statusElement.textContent = 'Failed to bake overlays.';
+  }
+}
+
+// Reset overlays (clear branded result, keep base crop)
+function resetOverlays() {
+  brandedBitmap = null;
+  statusElement.textContent = 'Overlays cleared. You are back to the base image.';
+  renderOverlayPreview();
+}
+
+// Wire overlay controls
+[
+  qrEnableChk, qrCornerSel, qrUrlInput, qrSizeRange, qrMarginRange, qrOpacityRange,
+  textEnableChk, textPositionSel, textContentInput, fontFamilySel, fontWeightSel,
+  fontSizeRange, lineHeightRange, fontColorInput, neonGlowChk, textMarginRange
+].forEach(el => {
+  el && el.addEventListener('input', () => {
+    if (el === fontFamilySel && fontFamilySel.value) loadGoogleFont(fontFamilySel.value);
+    renderOverlayPreview();
+  });
+});
+
+applyOverlaysBtn.addEventListener('click', applyOverlays);
+resetOverlaysBtn.addEventListener('click', resetOverlays);
+
+// Enhance previews to appear square in UI
+ensureSquarePreviewFrame();
+
+// Encode
 async function encodeAudio() {
   const imageFile = imageInput.files[0];
   const audioFile = audioInput.files[0];
@@ -604,59 +670,52 @@ async function encodeAudio() {
     statusElement.textContent = 'Encoding...';
     downloadStegoBtn.style.display = 'none';
 
-    // Prepare image bitmap (cropped if available or auto-cropped)
     let imageBitmap;
     if (croppedImageBitmap) {
-      imageBitmap = croppedImageBitmap;
+      imageBitmap = croppedImageBitmap; // may already include overlays (Complete My Photo)
     } else {
+      // Auto square center-crop without upscaling, max 3000
       const tmpBitmap = await createImageBitmap(imageFile);
       const side = Math.min(tmpBitmap.width, tmpBitmap.height);
-      const outSide = Math.min(3000, side);
+      const outSide = Math.min(3000, side); // no upscaling
       const sx = Math.floor((tmpBitmap.width - side) / 2);
       const sy = Math.floor((tmpBitmap.height - side) / 2);
-      const canvasAuto = document.createElement('canvas');
-      canvasAuto.width = outSide; canvasAuto.height = outSide;
-      const ctxAuto = canvasAuto.getContext('2d');
-      ctxAuto.imageSmoothingEnabled = true;
-      ctxAuto.imageSmoothingQuality = 'high';
-      ctxAuto.drawImage(tmpBitmap, sx, sy, side, side, 0, 0, outSide, outSide);
-      imageBitmap = await createImageBitmap(canvasAuto);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = outSide; canvas.height = outSide;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(tmpBitmap, sx, sy, side, side, 0, 0, outSide, outSide);
+      imageBitmap = await createImageBitmap(canvas);
       // Also reflect in preview/info if user hasn't cropped manually
-      previewElement.src = canvasAuto.toDataURL('image/png');
+      previewElement.src = canvas.toDataURL('image/png'); // preview only; not used for download
       previewElement.style.display = 'block';
-      imageInfo.textContent = `Auto cropped (center) to ${outSide}×${outSide}. Use Crop Tool to reframe.`;
+      imageInfo.textContent = `Auto cropped (center) to ${outSide}×${outSide}. Use Crop Tool to reframe or add overlays.`;
       originalImageDims = { width: outSide, height: outSide };
       updateCapacityUI();
     }
 
-    // Read audio and make payload
     const audioArrayBuffer = await audioFile.arrayBuffer();
+
     const audioBytes = new Uint8Array(audioArrayBuffer);
     const header = buildHeader(audioBytes.length, audioFile.type, audioFile.name);
     const combined = new Uint8Array(header.length + audioBytes.length);
     combined.set(header, 0);
     combined.set(audioBytes, header.length);
 
-    // Determine scale to fit capacity
     const origPixels = imageBitmap.width * imageBitmap.height;
     const bitsPerPixel = CHANNELS_USED * LSB_DEPTH;
     const bytesPerPixel = bitsPerPixel / 8;
     const pixelsNeeded = Math.ceil(combined.length / bytesPerPixel);
     const scale = Math.sqrt((origPixels + pixelsNeeded) / Math.max(origPixels, 1));
 
-    // Draw scaled image
     const canvas = document.createElement('canvas');
     const { w, h } = drawScaledImageToCover(canvas, imageBitmap, scale);
+
     const ctx = canvas.getContext('2d');
-
-    // If overlay enabled, draw it BEFORE embedding
-    if (overlaySettings.enabled) {
-      await ensureGoogleFont(overlaySettings.font);
-      await drawOverlay(ctx, w, h, overlaySettings);
-    }
-
-    // Embed payload
     const imageData = ctx.getImageData(0, 0, w, h);
+
     embedBitsLSB(imageData, combined, PRNG_SEED);
     ctx.putImageData(imageData, 0, 0);
 
@@ -763,7 +822,7 @@ async function decodeAudio() {
 }
 
 // Wire inputs and buttons
-imageInput.addEventListener('change', () => { previewImage(); renderOverlayPreview(); });
+imageInput.addEventListener('change', previewImage);
 audioInput.addEventListener('change', updateCapacityUI);
 stegoInput.addEventListener('change', previewStego);
 encodeBtn.addEventListener('click', encodeAudio);

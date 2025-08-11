@@ -10,8 +10,7 @@
         "utils": "./src/utils.js",
         "stego": "./src/stego.js",
         "ui": "./src/ui.js",
-        "cropperjs": "https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.esm.js",
-        "qrcode": "https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.esm.js"
+        "cropperjs": "https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.esm.js"
       }
     }
     </script>
@@ -55,7 +54,7 @@
               </div>
               <div class="inline">
                 <button id="openCropBtn" type="button" class="secondary">Open Crop Tool (1:1)</button>
-                <button id="openOverlayBtn" type="button" class="secondary" title="Add QR and neon text overlay">QR & Label Overlay</button>
+                <button id="openOverlayBtn" type="button" class="secondary">Branding & Overlays</button>
               </div>
               <div id="imageInfo" class="hint"></div>
               <div id="capacityWrap" class="hint" style="display:none;">
@@ -201,113 +200,112 @@
         </div>
       </div>
 
-      <!-- Overlay (QR & Label) Modal -->
-      <div class="modal" id="overlayModal" aria-hidden="true" role="dialog" aria-label="QR and label overlay">
-        <div class="modal-content" style="max-width: 1100px;">
+      <!-- Branding & Overlays Modal -->
+      <div class="modal" id="overlayModal" aria-hidden="true" role="dialog" aria-label="Branding and overlays">
+        <div class="modal-content" style="max-width: 1080px;">
           <div class="modal-header">
-            <div class="modal-title">QR & Neon Label Overlay</div>
+            <div class="modal-title">Branding & Overlays (Preview is 1:1)</div>
             <button class="modal-close" id="overlayCloseBtn" type="button">Close</button>
           </div>
           <div class="modal-body">
-            <div class="player-layout" style="grid-template-columns: 1.3fr 1fr;">
-              <canvas id="overlayPreviewCanvas" class="player-image" aria-label="Overlay preview canvas"></canvas>
+            <div class="player-layout" style="grid-template-columns: 1.2fr 1fr;">
+              <div class="overlay-preview-wrap">
+                <div class="square-frame">
+                  <canvas id="overlayPreviewCanvas" class="square-canvas" aria-label="Overlay live preview"></canvas>
+                </div>
+                <div class="hint">This is a live preview. Nothing is committed until you press “Complete My Photo”.</div>
+              </div>
               <div class="player-panel">
-                <div class="inline-controls" style="justify-content: space-between;">
-                  <label class="inline" title="Enable/disable overlay">
-                    <input type="checkbox" id="overlayEnableChk">
-                    Enable overlay
-                  </label>
-                  <button id="overlayApplyBtn" type="button">Apply Settings</button>
-                </div>
-
-                <div class="hint">Default QR URL: https://hideaudio.on.websim.com/ • Choose corner, size, and neon text.</div>
-
-                <div class="inline-controls" style="flex-wrap: wrap;">
-                  <label class="inline" style="gap:6px;">
-                    URL
-                    <input id="overlayUrlInput" type="url" placeholder="https://hideaudio.on.websim.com/" style="min-width: 260px;">
-                  </label>
-                </div>
-
+                <div class="label">QR Code</div>
                 <div class="inline-controls">
-                  <span class="label" style="margin: 0;">Corner</span>
-                  <div class="inline" role="group" aria-label="Corner selection">
-                    <button type="button" class="secondary overlay-corner-btn" data-corner="top-left">Top Left</button>
-                    <button type="button" class="secondary overlay-corner-btn" data-corner="top-right">Top Right</button>
-                    <button type="button" class="secondary overlay-corner-btn" data-corner="bottom-left">Bottom Left</button>
-                    <button type="button" class="secondary overlay-corner-btn" data-corner="bottom-right">Bottom Right</button>
-                  </div>
+                  <label class="inline">
+                    <input type="checkbox" id="qrEnableChk" checked>
+                    Add QR
+                  </label>
+                  <select id="qrCornerSel" title="QR Corner">
+                    <option value="top-left">Top Left</option>
+                    <option value="top-right" selected>Top Right</option>
+                    <option value="bottom-right">Bottom Right</option>
+                    <option value="bottom-left">Bottom Left</option>
+                  </select>
                 </div>
-
+                <input type="url" id="qrUrlInput" placeholder="https://example.com" value="https://hideaudio.on.websim.com/" />
                 <div class="inline-controls">
-                  <label class="inline" style="gap:6px; flex:1;">
-                    QR size
-                    <input id="overlayQrSizeRange" type="range" min="8" max="28" value="14">
-                    <span id="overlayQrSizeLabel" class="pill">14%</span>
+                  <label>Size
+                    <input type="range" id="qrSizeRange" min="6" max="28" value="14">
                   </label>
-                  <label class="inline" style="gap:6px;">
-                    Margin
-                    <input id="overlayMarginRange" type="range" min="0" max="6" value="2">
-                    <span id="overlayMarginLabel" class="pill">2%</span>
+                  <label>Margin
+                    <input type="range" id="qrMarginRange" min="0" max="80" value="24">
+                  </label>
+                  <label>Opacity
+                    <input type="range" id="qrOpacityRange" min="30" max="100" value="100">
                   </label>
                 </div>
+                <hr style="border:none;border-top:1px solid var(--glass-border);">
 
+                <div class="label">Text Overlay</div>
                 <div class="inline-controls">
-                  <label class="inline" style="gap:6px; flex:1;">
-                    Line 1
-                    <input id="overlayText1" type="text" placeholder="Song name (optional)">
+                  <label class="inline">
+                    <input type="checkbox" id="textEnableChk">
+                    Add Text
                   </label>
-                  <label class="inline" style="gap:6px; flex:1;">
-                    Line 2
-                    <input id="overlayText2" type="text" placeholder="Artist or note (optional)">
-                  </label>
+                  <select id="textPositionSel" title="Text Position">
+                    <option value="bottom-left" selected>Bottom Left</option>
+                    <option value="bottom-right">Bottom Right</option>
+                    <option value="top-left">Top Left</option>
+                    <option value="top-right">Top Right</option>
+                    <option value="center">Center</option>
+                  </select>
                 </div>
-
-                <div class="inline-controls" style="flex-wrap: wrap;">
-                  <label class="inline" style="gap:6px;">
-                    Font
-                    <select id="overlayFontSelect">
-                      <option value="Inter">Inter (Default)</option>
-                      <option value="Zen Dots">Zen Dots</option>
-                      <option value="Monoton">Monoton</option>
-                      <option value="Neonderthaw">Neonderthaw</option>
-                      <option value="Press Start 2P">Press Start 2P</option>
-                      <option value="Bungee Shade">Bungee Shade</option>
-                      <option value="Orbitron">Orbitron</option>
-                      <option value="Audiowide">Audiowide</option>
-                    </select>
-                  </label>
-                  <label class="inline" style="gap:6px;">
-                    Size
-                    <input id="overlayFontSizeRange" type="range" min="1" max="8" value="3">
-                    <span id="overlayFontSizeLabel" class="pill">3%</span>
-                  </label>
-                </div>
-
+                <textarea id="textContentInput" rows="3" placeholder="Type title, artist, or anything... One line per entry"></textarea>
                 <div class="inline-controls">
-                  <label class="inline" style="gap:6px;">
-                    Text color
-                    <input id="overlayTextColor" type="color" value="#ffffff">
+                  <select id="fontFamilySel" title="Fun fonts">
+                    <option value="" selected>Default</option>
+                    <option value="Monoton">Monoton (neon)</option>
+                    <option value="Bungee Shade">Bungee Shade</option>
+                    <option value="Press Start 2P">Press Start 2P</option>
+                    <option value="Orbitron">Orbitron</option>
+                    <option value="Audiowide">Audiowide</option>
+                    <option value="Monofett">Monofett</option>
+                    <option value="Zen Dots">Zen Dots</option>
+                    <option value="Bangers">Bangers</option>
+                    <option value="Gloria Hallelujah">Gloria Hallelujah</option>
+                  </select>
+                  <select id="fontWeightSel" title="Weight">
+                    <option value="400">Regular</option>
+                    <option value="700" selected>Bold</option>
+                    <option value="900">Black</option>
+                  </select>
+                  <label>Size
+                    <input type="range" id="fontSizeRange" min="12" max="96" value="36">
                   </label>
-                  <label class="inline" style="gap:6px;">
-                    Glow color
-                    <input id="overlayGlowColor" type="color" value="#ff2aa3">
+                  <label>Line
+                    <input type="range" id="lineHeightRange" min="100" max="180" value="120">
                   </label>
-                  <label class="inline" style="gap:6px;">
-                    Stroke
-                    <input id="overlayStrokeWidth" type="range" min="0" max="6" value="2">
-                    <span id="overlayStrokeLabel" class="pill">2px</span>
+                </div>
+                <div class="inline-controls">
+                  <label>Color
+                    <input type="color" id="fontColorInput" value="#ffffff">
+                  </label>
+                  <label class="inline">
+                    <input type="checkbox" id="neonGlowChk" checked>
+                    Neon Glow
+                  </label>
+                  <label>Margin
+                    <input type="range" id="textMarginRange" min="0" max="120" value="28">
                   </label>
                 </div>
 
-                <div class="hint">
-                  Tip: Apply settings to persist; the encoder will draw the QR and text into the final image before embedding audio.
+                <div class="inline-controls" style="margin-top:6px;">
+                  <button id="applyOverlaysBtn" type="button">[COMPLETE MY PHOTO]</button>
+                  <button id="resetOverlaysBtn" type="button" class="secondary">Reset Overlays</button>
                 </div>
+                <div class="hint">“Complete My Photo” bakes the overlays into your working image. You can still crop again after.</div>
               </div>
             </div>
           </div>
           <div class="modal-footer">
-            Fun fonts are loaded via Google Fonts. Overlay is optional and off by default.
+            Tip: You can toggle QR and Text independently. Fonts are loaded from Google Fonts on demand.
           </div>
         </div>
       </div>
@@ -320,6 +318,9 @@
     <script type="module">
       import "ui";
     </script>
+
+    <!-- QR code generator (UMD) from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
