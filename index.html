@@ -2,42 +2,76 @@
 <style>
   :root {
     --bg-color: #f5f7fb;
-    --container-bg: #ffffff;
+    --container-bg: rgba(255, 255, 255, 0.72);
     --text-color: #0f172a;
     --button-bg: #2563eb;
     --button-hover: #1e40af;
     --muted: #64748b;
     --accent: #22c55e;
-    --border: #e2e8f0;
+    --border: rgba(148, 163, 184, 0.45);
     --shadow-1: 0 10px 30px rgba(2, 6, 23, 0.07);
     --shadow-2: 0 18px 50px rgba(2, 6, 23, 0.10);
-    --ring: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    --ring: 0 0 0 3px rgba(37, 99, 235, 0.18);
+
+    /* Neon + Glass additions */
+    --neon-primary: #6ee7ff;
+    --neon-secondary: #a78bfa;
+    --neon-green: #34d399;
+    --neon-blue: #60a5fa;
+
+    --glass-bg: rgba(255, 255, 255, 0.72);
+    --glass-elev: rgba(255, 255, 255, 0.55);
+    --glass-border: rgba(100, 116, 139, 0.35);
+    --glass-highlight: rgba(255,255,255,0.65);
+    --glass-shadow: rgba(2,6,23,0.08);
+
     --bg-grad: radial-gradient(1200px 800px at 10% -10%, rgba(99,102,241,0.12), transparent 50%),
                radial-gradient(1000px 700px at 110% 30%, rgba(16,185,129,0.12), transparent 55%),
                radial-gradient(1200px 600px at 50% 120%, rgba(14,165,233,0.12), transparent 60%);
-    --ring-strong: 0 0 0 4px rgba(34, 197, 94, 0.2);
-    --glass: linear-gradient(180deg, rgba(148,163,184,0.06), transparent 60%);
-    --glass-2: linear-gradient(180deg, rgba(148,163,184,0.08), transparent 55%);
   }
   
   body.dark-mode {
-    --bg-color: #0b1020;
-    --container-bg: #12172a;
+    --bg-color: #080c18;
+    --container-bg: rgba(18, 23, 42, 0.65);
     --text-color: #e5e7eb;
     --button-bg: #22c55e;
     --button-hover: #16a34a;
     --muted: #9aa0a6;
     --accent: #60a5fa;
-    --border: #212a42;
+    --border: rgba(45, 58, 86, 0.55);
     --shadow-1: 0 10px 30px rgba(0,0,0,0.45);
     --shadow-2: 0 18px 50px rgba(0,0,0,0.55);
-    --ring: 0 0 0 3px rgba(96, 165, 250, 0.18);
+    --ring: 0 0 0 3px rgba(96, 165, 250, 0.22);
+
+    --glass-bg: rgba(18, 23, 42, 0.55);
+    --glass-elev: rgba(18, 23, 42, 0.68);
+    --glass-border: rgba(96, 165, 250, 0.22);
+    --glass-highlight: rgba(255,255,255,0.06);
+    --glass-shadow: rgba(0,0,0,0.45);
+
     --bg-grad: radial-gradient(1200px 800px at 10% -10%, rgba(88,28,135,0.28), transparent 50%),
                radial-gradient(1000px 700px at 110% 30%, rgba(6,95,70,0.28), transparent 55%),
                radial-gradient(1200px 600px at 50% 120%, rgba(30,64,175,0.28), transparent 60%);
-    --ring-strong: 0 0 0 4px rgba(96, 165, 250, 0.22);
-    --glass: linear-gradient(180deg, rgba(148,163,184,0.10), transparent 60%);
-    --glass-2: linear-gradient(180deg, rgba(148,163,184,0.12), transparent 55%);
+  }
+
+  /* Ambient neon backdrop grid */
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    inset: -30%;
+    background:
+      radial-gradient(800px 800px at 10% 20%, rgba(96,165,250,0.12), transparent 50%),
+      radial-gradient(900px 600px at 90% 10%, rgba(52,211,153,0.10), transparent 60%),
+      radial-gradient(700px 900px at 70% 80%, rgba(167,139,250,0.10), transparent 60%);
+    pointer-events: none;
+    z-index: -2;
+    filter: saturate(1.2);
+  }
+  body::after {
+    background:
+      radial-gradient(500px 500px at 20% 80%, rgba(110,231,255,0.12), transparent 60%),
+      radial-gradient(600px 400px at 80% 60%, rgba(96,165,250,0.10), transparent 60%);
+    mix-blend-mode: screen;
   }
 
   body {
@@ -54,7 +88,7 @@
     background-size: cover;
     padding: 32px 20px 24px;
     color: var(--text-color);
-    transition: background-color 0.3s, color 0.3s, background-image 0.4s ease;
+    transition: background-color 0.3s, color 0.3s, background-image 0.5s ease;
   }
 
   /* App header */
@@ -65,6 +99,7 @@
     align-items: center;
     gap: 12px;
     margin: 0 0 16px;
+    position: relative;
   }
   .brand {
     display: flex;
@@ -72,49 +107,51 @@
     gap: 12px;
   }
   .brand-badge {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
     color: white;
     font-weight: 800;
     letter-spacing: -0.02em;
-    background: linear-gradient(135deg, #22c55e, #2563eb);
-    box-shadow: var(--shadow-1);
+    background:
+      linear-gradient(135deg, #22c55e, #2563eb);
+    box-shadow:
+      0 0 0 1px var(--glass-highlight) inset,
+      0 8px 20px var(--shadow-1),
+      0 0 24px rgba(96,165,250,0.55),
+      0 0 42px rgba(52,211,153,0.35);
     position: relative;
-    overflow: hidden;
+    isolation: isolate;
+    animation: glow-pulse 4s ease-in-out infinite;
   }
   .brand-badge::after {
     content: "";
     position: absolute;
-    inset: -100% -100%;
-    background: radial-gradient(120px 60px at 10% 10%, rgba(255,255,255,0.35), transparent 60%);
-    transform: translate(-30%, -30%) rotate(12deg);
-    animation: sweep 3.5s ease-in-out infinite;
-    pointer-events: none;
+    inset: -10px;
+    border-radius: 18px;
+    background: radial-gradient(40% 40% at 50% 50%, rgba(110,231,255,0.18), transparent 60%);
+    filter: blur(10px);
+    z-index: -1;
   }
-  @keyframes sweep {
-    0%, 20% { transform: translate(-40%, -40%) rotate(12deg); opacity: 0;}
-    40%, 60% { transform: translate(30%, 30%) rotate(12deg); opacity: 1;}
-    80%, 100% { transform: translate(60%, 60%) rotate(12deg); opacity: 0;}
+  @keyframes glow-pulse {
+    0%, 100% { box-shadow:
+      0 0 0 1px var(--glass-highlight) inset,
+      0 8px 20px var(--shadow-1),
+      0 0 20px rgba(96,165,250,0.45),
+      0 0 32px rgba(52,211,153,0.25); }
+    50% { box-shadow:
+      0 0 0 1px var(--glass-highlight) inset,
+      0 8px 20px var(--shadow-1),
+      0 0 28px rgba(96,165,250,0.75),
+      0 0 56px rgba(52,211,153,0.45); }
   }
   .brand h1 {
-    font-size: 20px;
+    font-size: 22px;
     margin: 0;
     letter-spacing: -0.01em;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .version-pill {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    background: var(--glass);
-    font-weight: 700;
+    text-shadow: 0 1px 0 var(--glass-highlight);
   }
   .subtitle {
     margin: 2px 0 0;
@@ -122,42 +159,46 @@
     color: var(--muted);
   }
 
-  /* Primary container */
+  /* Primary container - Glass panel with neon edge */
   .container {
-    background-color: var(--container-bg);
-    padding: 24px;
-    border-radius: 16px;
-    box-shadow: var(--shadow-2);
+    background: linear-gradient(180deg, var(--glass-elev), var(--glass-bg));
+    padding: 22px;
+    border-radius: 18px;
+    box-shadow:
+      0 1px 0 var(--glass-highlight) inset,
+      0 0 0 1px var(--glass-border),
+      0 20px 60px var(--shadow-2);
     text-align: left;
     max-width: 1100px;
     width: 100%;
-    transition: background-color 0.3s, box-shadow 0.2s ease, border-color 0.2s ease;
-    border: 1px solid var(--border);
-    position: relative;
+    transition: background-color 0.3s, box-shadow 0.3s ease, border-color 0.3s ease;
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px) saturate(1.15);
   }
 
   .section-title {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 0 0 8px;
+    margin: 0 0 12px;
     font-size: 18px;
     letter-spacing: -0.01em;
+    position: relative;
+  }
+  .section-title span:first-child {
+    text-shadow: 0 0 6px rgba(110,231,255,0.25);
+  }
+  .section-title::after {
+    content: "";
+    height: 2px;
+    flex: 1;
+    background: linear-gradient(90deg, transparent, rgba(110,231,255,0.35) 35%, rgba(167,139,250,0.35) 65%, transparent);
+    margin-left: 10px;
+    border-radius: 999px;
   }
   .section-title .pill {
     margin-left: auto;
   }
-  .section-icon {
-    display: inline-flex;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    align-items: center;
-    justify-content: center;
-    background: var(--glass-2);
-    border: 1px solid var(--border);
-  }
-  .section-icon svg { width: 16px; height: 16px; opacity: 0.9; }
 
   /* Inputs and buttons */
   button {
@@ -165,51 +206,62 @@
     padding: 10px 14px;
     font-size: 15px;
     cursor: pointer;
-    background-color: var(--button-bg);
+    background: linear-gradient(180deg, var(--button-bg), color-mix(in oklab, var(--button-bg) 80%, black));
     color: white;
     border: none;
-    border-radius: 10px;
-    transition: transform 0.06s ease, background-color 0.15s ease, box-shadow 0.2s ease;
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.15);
+    border-radius: 12px;
+    transition: transform 0.06s ease, background-color 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.15) inset,
+      0 8px 18px rgba(37, 99, 235, 0.20),
+      0 0 16px rgba(96,165,250,0.35);
   }
-  button:hover { background-color: var(--button-hover); }
+  button:hover { background-color: var(--button-hover); filter: brightness(1.03); box-shadow:
+    0 0 0 1px rgba(255,255,255,0.2) inset,
+    0 10px 22px rgba(37, 99, 235, 0.25),
+    0 0 24px rgba(96,165,250,0.55); }
   button:active { transform: translateY(1px); }
-  button:focus-visible { outline: none; box-shadow: var(--ring); }
+  button:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(255,255,255,0.3) inset, 0 0 0 4px rgba(96,165,250,0.35), 0 0 32px rgba(110,231,255,0.35); }
 
   .secondary {
-    background-color: transparent;
+    background: linear-gradient(180deg, rgba(148,163,184,0.12), rgba(148,163,184,0.06));
     color: var(--text-color);
-    border: 1px solid var(--border);
-    box-shadow: none;
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      0 1px 0 var(--glass-highlight) inset,
+      0 10px 18px var(--shadow-1);
+    backdrop-filter: blur(8px);
   }
-  .btn-icon {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .btn-icon svg {
-    width: 16px;
-    height: 16px;
+  .secondary:hover {
+    background: linear-gradient(180deg, rgba(148,163,184,0.16), rgba(148,163,184,0.09));
   }
 
   input[type="file"] {
     margin: 10px 0;
     display: block;
     width: 100%;
+    color: var(--text-color);
   }
 
-  /* Fancy dropzone wrapper */
+  /* Fancy dropzone wrapper - glass with neon rim */
   .drop-wrap {
-    border: 1px dashed var(--border);
-    border-radius: 12px;
+    border: 1px dashed color-mix(in oklab, var(--glass-border), var(--neon-primary) 20%);
+    border-radius: 14px;
     padding: 14px;
-    background: var(--glass);
-    transition: border-color 0.2s ease, background 0.3s ease, box-shadow 0.2s ease;
+    background:
+      linear-gradient(180deg, rgba(148,163,184,0.06), transparent 60%),
+      radial-gradient(120% 120% at 0% 0%, rgba(110,231,255,0.06), transparent 60%),
+      radial-gradient(120% 120% at 100% 0%, rgba(167,139,250,0.06), transparent 60%);
     position: relative;
+    overflow: hidden;
   }
-  .drop-wrap.dragover {
-    border-color: var(--accent);
-    box-shadow: var(--ring-strong);
+  .drop-wrap::after {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(110,231,255,0.25), rgba(167,139,250,0.25));
+    opacity: 0.08;
+    mix-blend-mode: screen;
   }
   .drop-hint {
     font-size: 12px;
@@ -219,11 +271,12 @@
 
   #status {
     margin-top: 16px;
-    font-weight: 600;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--glass-2);
+    font-weight: 700;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: linear-gradient(180deg, rgba(148,163,184,0.12), transparent 55%);
+    box-shadow: 0 1px 0 var(--glass-highlight) inset, 0 10px 20px var(--shadow-1);
   }
 
   #preview, #stegoPreview {
@@ -231,22 +284,24 @@
     width: 100%;
     height: auto;
     max-height: 320px;
-    border-radius: 10px;
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px var(--glass-border), 0 8px 18px var(--shadow-1);
   }
 
   #darkModeToggle {
     position: static;
     padding: 8px 12px;
     font-size: 14px;
-    background-color: var(--button-bg);
+    background: linear-gradient(180deg, var(--button-bg), color-mix(in oklab, var(--button-bg) 80%, black));
     color: white;
     border: none;
-    border-radius: 8px;
+    border-radius: 10px;
     cursor: pointer;
-    transition: background-color 0.3s, transform 0.06s ease;
+    transition: background-color 0.3s, transform 0.06s ease, box-shadow 0.25s ease;
     justify-self: end;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.15) inset, 0 8px 16px rgba(34, 197, 94, 0.15), 0 0 14px rgba(34, 197, 94, 0.35);
   }
-  #darkModeToggle:hover { background-color: var(--button-hover); }
+  #darkModeToggle:hover { background-color: var(--button-hover); box-shadow: 0 0 0 1px rgba(255,255,255,0.2) inset, 0 10px 20px rgba(22, 163, 74, 0.25), 0 0 22px rgba(34, 197, 94, 0.55); }
   #darkModeToggle:active { transform: translateY(1px); }
 
   .grid {
@@ -269,22 +324,26 @@
     font-size: 13px;
     margin-top: 6px;
   }
+
+  /* Neon progress bar */
   .bar {
     width: 100%;
     height: 10px;
-    background: var(--border);
+    background: linear-gradient(180deg, rgba(148,163,184,0.25), rgba(148,163,184,0.12));
     border-radius: 999px;
     overflow: hidden;
     margin: 8px 0 4px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 0 1px var(--glass-border);
   }
   .bar > span {
     display: block;
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, var(--accent), #06b6d4);
+    background: linear-gradient(90deg, var(--neon-green), var(--neon-blue), var(--neon-secondary));
     transition: width 0.3s ease;
+    box-shadow: 0 0 16px rgba(110,231,255,0.55);
   }
+
   .inline {
     display: inline-flex;
     align-items: center;
@@ -293,12 +352,14 @@
   }
   .pill {
     display: inline-block;
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 999px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--glass-border);
     font-size: 12px;
     color: var(--muted);
-    background: linear-gradient(180deg, rgba(148,163,184,0.12), transparent 60%);
+    background: linear-gradient(180deg, rgba(148,163,184,0.18), rgba(148,163,184,0.06));
+    box-shadow: 0 1px 0 var(--glass-highlight) inset, 0 8px 16px var(--shadow-1);
+    backdrop-filter: blur(6px) saturate(1.05);
   }
 
   .preview-wrap {
@@ -312,56 +373,62 @@
     }
   }
   .canvas-frame {
-    background: var(--glass-2);
-    border: 1px dashed var(--border);
-    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(148,163,184,0.08), transparent 50%);
+    border: 1px dashed color-mix(in oklab, var(--glass-border), var(--neon-secondary) 25%);
+    border-radius: 14px;
     padding: 10px;
   }
   .label {
-    font-weight: 700;
+    font-weight: 800;
     margin-bottom: 6px;
     font-size: 14px;
     letter-spacing: 0.01em;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .label svg {
-    width: 14px; height: 14px; opacity: 0.9;
+    text-shadow: 0 0 6px rgba(167,139,250,0.25);
   }
   a.download {
     text-decoration: none;
   }
 
-  /* Modal player popup */
+  /* Modal player popup - glass neon frame */
   .modal {
     position: fixed;
     inset: 0;
-    background: rgba(2,6,23,0.55);
+    background: linear-gradient(180deg, rgba(2,6,23,0.65), rgba(2,6,23,0.35));
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 9999;
-    backdrop-filter: blur(3px);
+    backdrop-filter: blur(6px);
   }
   .modal.open { display: flex; }
   .modal-content {
     width: min(980px, 92vw);
     max-height: 92vh;
-    background: var(--container-bg);
+    background: linear-gradient(180deg, var(--glass-elev), var(--glass-bg));
     color: var(--text-color);
-    border-radius: 14px;
-    box-shadow: var(--shadow-2);
+    border-radius: 16px;
+    box-shadow:
+      0 0 0 1px var(--glass-border),
+      0 0 0 2px rgba(110,231,255,0.15),
+      0 20px 60px var(--shadow-2),
+      0 0 60px rgba(110,231,255,0.18);
     overflow: hidden;
     display: grid;
     grid-template-rows: auto 1fr auto;
-    border: 1px solid var(--border);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px) saturate(1.1);
   }
   .modal-header, .modal-footer {
     padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--glass-border);
+    background: linear-gradient(180deg, rgba(148,163,184,0.10), transparent);
   }
-  .modal-footer { border-top: 1px solid var(--border); border-bottom: none; font-size: 13px; color: var(--muted); }
+  .modal-footer {
+    border-top: 1px solid var(--glass-border);
+    border-bottom: none;
+    font-size: 12px;
+    color: var(--muted);
+  }
   .modal-header {
     display: flex;
     align-items: center;
@@ -370,44 +437,20 @@
   }
   .modal-title {
     font-size: 16px;
-    font-weight: 800;
+    font-weight: 900;
     letter-spacing: 0.02em;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .eq {
-    display: inline-grid;
-    grid-auto-flow: column;
-    gap: 3px;
-    align-items: end;
-    height: 15px;
-  }
-  .eq span {
-    width: 3px;
-    display: block;
-    background: linear-gradient(180deg, var(--accent), #06b6d4);
-    border-radius: 1px;
-    animation: bounce 1.4s ease-in-out infinite;
-    opacity: 0.9;
-  }
-  .eq span:nth-child(2){ animation-delay: 0.15s; }
-  .eq span:nth-child(3){ animation-delay: 0.30s; }
-  .eq span:nth-child(4){ animation-delay: 0.45s; }
-  .eq span:nth-child(5){ animation-delay: 0.60s; }
-  @keyframes bounce {
-    0%, 100% { height: 3px; }
-    50% { height: 14px; }
+    text-shadow: 0 0 8px rgba(96,165,250,0.35);
   }
   .modal-close {
-    background: transparent;
-    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(148,163,184,0.16), rgba(148,163,184,0.08));
+    border: 1px solid var(--glass-border);
     color: var(--text-color);
-    border-radius: 8px;
+    border-radius: 10px;
     padding: 8px 12px;
     cursor: pointer;
+    box-shadow: 0 1px 0 var(--glass-highlight) inset, 0 10px 18px var(--shadow-1);
   }
-  .modal-close:hover { background: rgba(148,163,184,0.12); }
+  .modal-close:hover { background: rgba(148,163,184,0.2); }
 
   .modal-body {
     padding: 14px 16px 16px;
@@ -428,17 +471,19 @@
     width: 100%;
     max-height: 62vh;
     object-fit: contain;
-    background: var(--bg-color);
-    border: 1px dashed var(--border);
-    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(148,163,184,0.06), transparent 70%);
+    border: 1px dashed color-mix(in oklab, var(--glass-border), var(--neon-primary) 25%);
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px var(--glass-border), 0 8px 20px var(--shadow-1);
   }
   .player-panel {
     display: grid;
     gap: 12px;
-    background: var(--glass);
-    border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(148,163,184,0.10), transparent 55%);
+    border: 1px solid var(--glass-border);
     border-radius: 12px;
     padding: 12px;
+    box-shadow: 0 1px 0 var(--glass-highlight) inset, 0 10px 20px var(--shadow-1);
   }
   .inline-controls {
     display: flex;
@@ -454,35 +499,20 @@
     color: var(--muted);
     font-size: 12px;
     text-align: center;
+    text-shadow: 0 1px 0 var(--glass-highlight);
   }
 
   /* Micro-helpers */
   .card {
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
     padding: 14px;
-    background: var(--glass);
-  }
-
-  /* Tiny tooltip */
-  [data-tooltip] {
-    position: relative;
-  }
-  [data-tooltip]:hover::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    bottom: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--container-bg);
-    color: var(--text-color);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 8px;
-    font-size: 12px;
-    white-space: nowrap;
-    box-shadow: var(--shadow-1);
-    z-index: 10;
+    background: linear-gradient(180deg, rgba(148,163,184,0.10), rgba(148,163,184,0.05));
+    box-shadow:
+      0 1px 0 var(--glass-highlight) inset,
+      0 10px 24px var(--shadow-1),
+      0 0 24px rgba(110,231,255,0.08);
+    backdrop-filter: blur(10px) saturate(1.05);
   }
 </style>
 </head>
@@ -491,57 +521,40 @@
   <div class="brand">
     <div class="brand-badge">AS</div>
     <div>
-      <h1>
-        Advanced Audio Steganography
-        <span class="version-pill">v1</span>
-      </h1>
+      <h1>Advanced Audio Steganography</h1>
       <div class="subtitle">Hide audio as subtle image grain and decode with a built-in player</div>
     </div>
   </div>
-  <button id="darkModeToggle" title="Toggle dark mode" class="btn-icon" aria-pressed="false">
-    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M12 3v3m0 12v3M4.22 4.22l2.12 2.12m11.32 11.32l2.12 2.12M3 12h3m12 0h3M4.22 19.78l2.12-2.12m11.32-11.32l2.12-2.12M12 7a5 5 0 100 10 5 5 0 000-10z" stroke="currentColor" stroke-width="1.5"/>
-    </svg>
-    Theme
-  </button>
+  <button id="darkModeToggle" title="Toggle dark mode">Toggle Dark Mode</button>
 </div>
 
 <div class="container">
   <div class="section-title">
-    <span class="section-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-    </span>
     <span>Encode</span>
     <span class="pill">Non-destructive LSB • Grain-like spread</span>
   </div>
 
   <div class="row">
     <div class="card">
-      <div class="label">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Cover Image
-      </div>
-      <div class="drop-wrap" data-drop="image" data-tooltip="You can drag & drop an image here">
-        <input type="file" id="imageInput" accept="image/*" onchange="previewImage()" aria-label="Select cover image">
+      <div class="label">Cover Image</div>
+      <div class="drop-wrap">
+        <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
         <div class="drop-hint">Choose a high-resolution image for more capacity.</div>
       </div>
       <div id="imageInfo" class="hint"></div>
       <div id="capacityWrap" class="hint" style="display:none;">
         Capacity preview:
-        <div class="bar" aria-hidden="true"><span id="capacityBar"></span></div>
-        <div class="inline" aria-live="polite">
+        <div class="bar"><span id="capacityBar"></span></div>
+        <div class="inline">
           <span id="capacityText" class="pill"></span>
           <span id="scaleText" class="pill"></span>
         </div>
       </div>
     </div>
     <div class="card">
-      <div class="label">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="1.5"/></svg>
-        Audio to Hide
-      </div>
-      <div class="drop-wrap" data-drop="audio" data-tooltip="Drag & drop audio (mp3, wav, ogg, m4a...)">
-        <input type="file" id="audioInput" accept="audio/*" onchange="updateCapacityUI()" aria-label="Select audio to hide">
+      <div class="label">Audio to Hide</div>
+      <div class="drop-wrap">
+        <input type="file" id="audioInput" accept="audio/*" onchange="updateCapacityUI()">
         <div class="drop-hint">Any common format works (mp3, m4a, wav, ogg, etc.).</div>
       </div>
       <div id="audioInfo" class="hint"></div>
@@ -549,77 +562,50 @@
   </div>
 
   <div class="inline" style="margin-top:8px;">
-    <button class="btn-icon" onclick="encodeAudio()" title="Encode audio into the selected image">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h9m0 0l-3-3m3 3l-3 3M14 7h2a4 4 0 014 4v5a4 4 0 01-4 4h-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Encode Audio into Image
-    </button>
-    <button class="secondary btn-icon" id="downloadStegoBtn" style="display:none;">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Download Stego Image
-    </button>
+    <button onclick="encodeAudio()">Encode Audio into Image</button>
+    <button class="secondary" id="downloadStegoBtn" style="display:none;">Download Stego Image</button>
   </div>
 
   <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
 
   <div class="section-title">
-    <span class="section-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M8 7v10m8-10v10M4 12h3m12 0h3M4 17h3m12 0h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-    </span>
     <span>Decode</span>
     <span class="pill">Opens popup player layer</span>
   </div>
 
   <div class="row">
     <div class="card">
-      <div class="label">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M7 14l3-3 2 2 3-3 2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Stego Image (to decode)
-      </div>
-      <div class="drop-wrap" data-drop="stego" data-tooltip="Drag & drop a stego PNG to decode">
-        <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()" aria-label="Select stego image to decode">
+      <div class="label">Stego Image (to decode)</div>
+      <div class="drop-wrap">
+        <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()">
         <div class="drop-hint">Select a previously generated stego image.</div>
       </div>
     </div>
     <div class="card">
-      <div class="label">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M12 6v8m0 0l-3-3m3 3l3-3M5 19h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Actions
-      </div>
+      <div class="label">Actions</div>
       <div class="inline" style="margin-top:6px;">
-        <button class="btn-icon" onclick="decodeAudio()" title="Decode and play from image">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M8 5v14l11-7-11-7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-          Decode Audio from Image
-        </button>
+        <button onclick="decodeAudio()">Decode Audio from Image</button>
         <a id="downloadDecodedBtn" class="download">
-          <button class="secondary btn-icon" type="button" style="display:none;" title="Download decoded audio">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Download Decoded Audio
-          </button>
+          <button class="secondary" type="button" style="display:none;">Download Decoded Audio</button>
         </a>
       </div>
       <div class="hint">Tip: Decoding opens a modal player and enables download.</div>
     </div>
   </div>
 
-  <div id="status" role="status" aria-live="polite">Ready.</div>
+  <div id="status">Ready.</div>
 
   <div class="preview-wrap" style="margin-top:16px;">
     <div class="card">
-      <div class="label">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        Image Preview
-      </div>
+      <div class="label">Image Preview</div>
       <div class="canvas-frame">
-        <img id="preview" style="display:none; max-width:100%; max-height:300px;" alt="Selected image preview">
+        <img id="preview" style="display:none; max-width:100%; max-height:300px;">
       </div>
     </div>
     <div class="card">
-      <div class="label">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        Stego Preview
-      </div>
+      <div class="label">Stego Preview</div>
       <div class="canvas-frame">
-        <img id="stegoPreview" style="display:none; max-width:100%; max-height:300px;" alt="Stego image preview">
+        <img id="stegoPreview" style="display:none; max-width:100%; max-height:300px;">
       </div>
     </div>
   </div>
@@ -630,11 +616,8 @@
   <div class="modal" id="playerModal" aria-hidden="true" role="dialog" aria-label="Audio player">
     <div class="modal-content">
       <div class="modal-header">
-        <div class="modal-title">
-          <span class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
-          Embedded Audio Player
-        </div>
-        <button class="modal-close" id="modalCloseBtn" type="button" title="Close player">Close</button>
+        <div class="modal-title">Embedded Audio Player</div>
+        <button class="modal-close" id="modalCloseBtn" type="button">Close</button>
       </div>
       <div class="modal-body">
         <div class="player-layout">
@@ -642,23 +625,14 @@
           <div class="player-panel">
             <audio id="modalAudio" controls preload="metadata" style="width:100%;"></audio>
             <div class="inline-controls">
-              <button id="modalPlayBtn" type="button" class="btn-icon" title="Play">
-                <svg viewBox="0 0 24 24" fill="none"><path d="M8 5v14l11-7-11-7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
-                Play
-              </button>
-              <button id="modalPauseBtn" type="button" class="secondary btn-icon" title="Pause">
-                <svg viewBox="0 0 24 24" fill="none"><path d="M8 6v12M16 6v12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                Pause
-              </button>
-              <label class="inline" title="Loop playback">
+              <button id="modalPlayBtn" type="button">Play</button>
+              <button id="modalPauseBtn" type="button" class="secondary">Pause</button>
+              <label class="inline">
                 <input type="checkbox" id="modalLoopChk">
                 Loop
               </label>
               <a id="modalDownloadLink" class="download">
-                <button type="button" class="secondary btn-icon" title="Download audio file">
-                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                  Download Audio
-                </button>
+                <button type="button" class="secondary">Download Audio</button>
               </a>
             </div>
             <div id="modalMeta" class="hint"></div>
@@ -690,7 +664,6 @@ const audioInfo = document.getElementById('audioInfo');
 const downloadStegoBtn = document.getElementById('downloadStegoBtn');
 const downloadDecodedBtn = document.getElementById('downloadDecodedBtn');
 const downloadDecodedAnchor = document.getElementById('downloadDecodedBtn').parentElement;
-const themeIcon = document.getElementById('themeIcon');
 
 // New steganography tuning constants for subtle "grain-like" embedding
 const LSB_DEPTH = 1;               // number of least significant bits per color channel to use (1 keeps changes imperceptible)
@@ -699,25 +672,13 @@ const PRNG_SEED = 'astg-v1';       // fixed seed to distribute bits across the w
 
 darkModeToggle.addEventListener('click', () => {
   document.body.classList.toggle('dark-mode');
-  const isDark = document.body.classList.contains('dark-mode');
-  localStorage.setItem('astg-theme', isDark ? 'dark' : 'light');
-  darkModeToggle.setAttribute('aria-pressed', String(isDark));
-  // swap icon path (moon/sun style) for better affordance
-  themeIcon.innerHTML = isDark
-    ? '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5"/>'
-    : '<path d="M12 3v3m0 12v3M4.22 4.22l2.12 2.12m11.32 11.32l2.12 2.12M3 12h3m12 0h3M4.22 19.78l2.12-2.12m11.32-11.32l2.12-2.12M12 7a5 5 0 100 10 5 5 0 000-10z" stroke="currentColor" stroke-width="1.5"/>';
+  localStorage.setItem('astg-theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
 });
 
-// Persist theme (and respect system preference on first visit)
+// Persist theme
 (function() {
   const pref = localStorage.getItem('astg-theme');
-  const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const useDark = pref ? (pref === 'dark') : systemPrefersDark;
-  if (useDark) document.body.classList.add('dark-mode');
-  darkModeToggle.setAttribute('aria-pressed', String(useDark));
-  themeIcon.innerHTML = useDark
-    ? '<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" stroke="currentColor" stroke-width="1.5"/>'
-    : '<path d="M12 3v3m0 12v3M4.22 4.22l2.12 2.12m11.32 11.32l2.12 2.12M3 12h3m12 0h3M4.22 19.78l2.12-2.12m11.32-11.32l2.12-2.12M12 7a5 5 0 100 10 5 5 0 000-10z" stroke="currentColor" stroke-width="1.5"/>';
+  if (pref === 'dark') document.body.classList.add('dark-mode');
 })();
 
 function prettyBytes(bytes) {
@@ -888,50 +849,25 @@ function updateCapacityUI() {
     const bitsPerPixel = CHANNELS_USED * LSB_DEPTH; // e.g., 3 bits with depth 1
     const bytesPerPixel = bitsPerPixel / 8;         // e.g., 0.375 bytes/pixel
     const pixelsNeeded = Math.ceil(totalBytes / bytesPerPixel);
+
     const scale = Math.sqrt((origPixels + pixelsNeeded) / origPixels);
+    const newW = Math.ceil(width * scale);
+    const newH = Math.ceil(height * scale);
+    const capacityBytes = capacityBytesForDims(newW, newH);
 
-    const canvas = document.createElement('canvas');
-    const { w, h } = drawScaledImageToCover(canvas, imageBitmap, scale);
+    capacityWrap.style.display = 'block';
+    capacityText.textContent = `Capacity after scale: ${prettyBytes(capacityBytes)} (LSB depth: ${LSB_DEPTH}/channel)`;
+    scaleText.textContent = `Scale factor: ${scale.toFixed(3)}x`;
 
-    const ctx = canvas.getContext('2d');
-    const imageData = ctx.getImageData(0, 0, w, h);
-
-    // LSB embed across the entire image (appears as subtle uniform grain)
-    embedBitsLSB(imageData, combined, PRNG_SEED);
-    ctx.putImageData(imageData, 0, 0);
-
-    // Preview stego
-    stegoPreviewElement.src = canvas.toDataURL('image/png');
-    stegoPreviewElement.style.display = 'block';
-
-    // Offer download
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        statusElement.textContent = 'Failed to create stego image blob.';
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      // Show preview using object URL (avoid base64 data URLs)
-      stegoPreviewElement.src = url;
-      stegoPreviewElement.style.display = 'block';
-
-      downloadStegoBtn.style.display = 'inline-block';
-      downloadStegoBtn.onclick = () => {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'stego_image.png';
-        a.click();
-        // keep URL a bit longer for preview continuity
-        setTimeout(() => URL.revokeObjectURL(url), 15000);
-      };
-    }, 'image/png');
-
-    statusElement.textContent = `Audio encoded into image successfully! Result size: ${w}×${h} • LSB depth ${LSB_DEPTH}/channel`;
-    updateCapacityUI();
-  } catch (error) {
-    console.error(error);
-    statusElement.textContent = 'Error encoding audio: ' + error.message;
-  }
+    if (audioFile) {
+      audioInfo.textContent = `Audio: ${audioFile.name} (${mime}) • ${prettyBytes(audioFile.size)}`;
+      const usedPct = Math.min(100, (totalBytes / capacityBytes) * 100);
+      capacityBar.style.width = usedPct.toFixed(1) + '%';
+    } else {
+      audioInfo.textContent = '';
+      capacityBar.style.width = '0%';
+    }
+  });
 }
 
 function drawScaledImageToCover(canvas, imageBitmap, scale) {
@@ -1072,33 +1008,161 @@ modalPlayBtn.addEventListener('click', () => modalAudio.play());
 modalPauseBtn.addEventListener('click', () => modalAudio.pause());
 modalLoopChk.addEventListener('change', () => { modalAudio.loop = modalLoopChk.checked; });
 
-/* Enhance drag & drop UX for inputs (UI only) */
-(function initDropzones() {
-  const zones = document.querySelectorAll('.drop-wrap[data-drop]');
-  zones.forEach(zone => {
-    const type = zone.getAttribute('data-drop');
-    const input = zone.querySelector('input[type="file"]');
+async function encodeAudio() {
+  const imageFile = document.getElementById('imageInput').files[0];
+  const audioFile = document.getElementById('audioInput').files[0];
+  
+  if (!imageFile || !audioFile) {
+    statusElement.textContent = 'Please select both an image and an audio file.';
+    return;
+  }
+  
+  try {
+    statusElement.textContent = 'Encoding...';
+    downloadStegoBtn.style.display = 'none';
 
-    function onDragOver(e){ e.preventDefault(); zone.classList.add('dragover'); }
-    function onDragLeave(){ zone.classList.remove('dragover'); }
-    function onDrop(e){
-      e.preventDefault();
-      zone.classList.remove('dragover');
-      const files = e.dataTransfer.files;
-      if (!files || !files.length) return;
-      input.files = files;
+    const [imageBitmap, audioArrayBuffer] = await Promise.all([
+      createImageBitmap(imageFile),
+      audioFile.arrayBuffer()
+    ]);
 
-      // Trigger existing flows without changing core logic
-      if (type === 'image') { previewImage(); }
-      if (type === 'audio') { updateCapacityUI(); }
-      if (type === 'stego') { previewStego(); }
+    const audioBytes = new Uint8Array(audioArrayBuffer);
+    const header = buildHeader(audioBytes.length, audioFile.type, audioFile.name);
+    const combined = new Uint8Array(header.length + audioBytes.length);
+    combined.set(header, 0);
+    combined.set(audioBytes, header.length);
+
+    // Compute scale to fit combined bytes using LSB capacity
+    const origPixels = imageBitmap.width * imageBitmap.height;
+    const bitsPerPixel = CHANNELS_USED * LSB_DEPTH; // e.g., 3 bits with depth 1
+    const bytesPerPixel = bitsPerPixel / 8;         // e.g., 0.375 bytes/pixel
+    const pixelsNeeded = Math.ceil(combined.length / bytesPerPixel);
+    const scale = Math.sqrt((origPixels + pixelsNeeded) / origPixels);
+
+    const canvas = document.createElement('canvas');
+    const { w, h } = drawScaledImageToCover(canvas, imageBitmap, scale);
+
+    const ctx = canvas.getContext('2d');
+    const imageData = ctx.getImageData(0, 0, w, h);
+
+    // LSB embed across the entire image (appears as subtle uniform grain)
+    embedBitsLSB(imageData, combined, PRNG_SEED);
+    ctx.putImageData(imageData, 0, 0);
+
+    // Preview stego
+    stegoPreviewElement.src = canvas.toDataURL('image/png');
+    stegoPreviewElement.style.display = 'block';
+
+    // Offer download
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        statusElement.textContent = 'Failed to create stego image blob.';
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      // Show preview using object URL (avoid base64 data URLs)
+      stegoPreviewElement.src = url;
+      stegoPreviewElement.style.display = 'block';
+
+      downloadStegoBtn.style.display = 'inline-block';
+      downloadStegoBtn.onclick = () => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'stego_image.png';
+        a.click();
+        // keep URL a bit longer for preview continuity
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+      };
+    }, 'image/png');
+
+    statusElement.textContent = `Audio encoded into image successfully! Result size: ${w}×${h} • LSB depth ${LSB_DEPTH}/channel`;
+    updateCapacityUI();
+  } catch (error) {
+    console.error(error);
+    statusElement.textContent = 'Error encoding audio: ' + error.message;
+  }
+}
+
+async function decodeAudio() {
+  const stegoFile = document.getElementById('stegoInput').files[0];
+  
+  if (!stegoFile) {
+    statusElement.textContent = 'Please select a stego image file.';
+    return;
+  }
+  
+  try {
+    statusElement.textContent = 'Decoding...';
+    const image = await createImageBitmap(stegoFile);
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    ctx.drawImage(image, 0, 0);
+    
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+    // Try LSB-based decoding first
+    const capacityBytes = capacityBytesForDims(canvas.width, canvas.height);
+    const probeLen = Math.min(2048, capacityBytes);
+    let audioData, mimeType = 'audio/mp3', filename = 'decoded-audio.mp3';
+
+    try {
+      const probe = extractBitsLSB(imageData, probeLen, PRNG_SEED);
+      const meta = parseHeader(probe);
+      if (meta) {
+        const totalLen = meta.headerTotal + meta.byteLength;
+        if (totalLen > capacityBytes) throw new Error('Declared length exceeds capacity.');
+        const all = extractBitsLSB(imageData, totalLen, PRNG_SEED);
+        audioData = all.slice(meta.headerTotal, totalLen);
+        mimeType = meta.mime || 'application/octet-stream';
+        const defaultExt = (mimeType.split('/')[1] || 'bin').split(';')[0];
+        filename = meta.name || ('decoded-audio.' + defaultExt);
+        if (!/\.[a-z0-9]+$/i.test(filename)) filename += '.' + defaultExt;
+      } else {
+        throw new Error('No LSB header found, trying legacy decoding.');
+      }
+    } catch (e) {
+      // Fallback to legacy decoding from previous version
+      const data = imageData.data;
+      const audioLength = (data[0] << 16) | (data[1] << 8) | data[2];
+      const totalAvailable = Math.floor(data.length / 4) * 3;
+      if (audioLength <= 0 || audioLength > totalAvailable) {
+        throw new Error('No valid embedded audio found.');
+      }
+      audioData = new Uint8Array(audioLength);
+      for (let i = 0; i < audioLength; i++) {
+        const offset = (i + 1) * 4; // +1 to skip the first pixel
+        audioData[i] = data[offset + (i % 3)];
+      }
+      mimeType = 'audio/mp3';
+      filename = 'decoded-audio.mp3';
     }
 
-    zone.addEventListener('dragover', onDragOver);
-    zone.addEventListener('dragleave', onDragLeave);
-    zone.addEventListener('drop', onDrop);
-  });
-})();
+    // Create audio blob and play
+    const audioBlob = new Blob([audioData], { type: mimeType });
+    const audioUrl = URL.createObjectURL(audioBlob);
+
+    // Old inline player still works; keep but hide in favor of the popup
+    const audioPlayer = document.getElementById('audioPlayer');
+    audioPlayer.src = audioUrl;
+    audioPlayer.style.display = 'none';
+
+    // Enable legacy download button (kept for continuity)
+    downloadDecodedAnchor.href = audioUrl;
+    downloadDecodedAnchor.download = filename;
+    downloadDecodedBtn.style.display = 'inline-block';
+
+    // Open popup "layer" player using the selected image as the visual layer
+    const imageURL = URL.createObjectURL(stegoFile);
+    openPlayerModal(imageURL, audioUrl, filename, mimeType, audioData.byteLength);
+
+    statusElement.textContent = 'Audio decoded successfully! A popup player has been opened.';
+  } catch (error) {
+    console.error(error);
+    statusElement.textContent = 'Error decoding audio: ' + error.message;
+  }
+}
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body></html>
