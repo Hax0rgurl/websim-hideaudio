@@ -159,6 +159,51 @@
     color: var(--muted);
   }
 
+  /* Tabs - neon/glass flavored */
+  .tabs {
+    width: min(1100px, 100%);
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 8px;
+    margin: 8px 0 14px;
+  }
+  .tab {
+    appearance: none;
+    background: linear-gradient(180deg, rgba(148,163,184,0.12), rgba(148,163,184,0.06));
+    color: var(--text-color);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 1px 0 var(--glass-highlight) inset, 0 10px 18px var(--shadow-1);
+    transition: background-color 0.2s ease, box-shadow 0.25s ease, transform 0.06s ease, border-color 0.2s ease;
+  }
+  .tab:hover {
+    background: linear-gradient(180deg, rgba(148,163,184,0.16), rgba(148,163,184,0.09));
+  }
+  .tab[aria-selected="true"] {
+    background: linear-gradient(180deg, var(--glass-elev), var(--glass-bg));
+    border-color: color-mix(in oklab, var(--glass-border), var(--neon-primary) 35%);
+    box-shadow:
+      0 0 0 1px var(--glass-border),
+      0 0 0 2px rgba(110,231,255,0.15),
+      0 12px 30px var(--shadow-2),
+      0 0 28px rgba(110,231,255,0.18);
+  }
+  .tab:active { transform: translateY(1px); }
+
+  .tab-panels {
+    width: 100%;
+  }
+  .tab-panel {
+    display: none;
+  }
+  .tab-panel.active {
+    display: block;
+  }
+
   /* Primary container - Glass panel with neon edge */
   .container {
     background: linear-gradient(180deg, var(--glass-elev), var(--glass-bg));
@@ -528,87 +573,101 @@
   <button id="darkModeToggle" title="Toggle dark mode">Toggle Dark Mode</button>
 </div>
 
-<div class="container">
-  <div class="section-title">
-    <span>Encode</span>
-    <span class="pill">Non-destructive LSB • Grain-like spread</span>
-  </div>
+<!-- New Tabs -->
+<div class="tabs" role="tablist" aria-label="Encode/Decode tabs">
+  <button class="tab" role="tab" id="tab-encode" aria-controls="panel-encode" aria-selected="true">Encode</button>
+  <button class="tab" role="tab" id="tab-decode" aria-controls="panel-decode" aria-selected="false">Decode</button>
+</div>
 
-  <div class="row">
-    <div class="card">
-      <div class="label">Cover Image</div>
-      <div class="drop-wrap">
-        <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
-        <div class="drop-hint">Choose a high-resolution image for more capacity.</div>
+<div class="container">
+  <div class="tab-panels">
+    <!-- Encode Panel -->
+    <div id="panel-encode" class="tab-panel active" role="tabpanel" aria-labelledby="tab-encode">
+      <div class="section-title">
+        <span>Encode</span>
+        <span class="pill">Non-destructive LSB • Grain-like spread</span>
       </div>
-      <div id="imageInfo" class="hint"></div>
-      <div id="capacityWrap" class="hint" style="display:none;">
-        Capacity preview:
-        <div class="bar"><span id="capacityBar"></span></div>
-        <div class="inline">
-          <span id="capacityText" class="pill"></span>
-          <span id="scaleText" class="pill"></span>
+
+      <div class="row">
+        <div class="card">
+          <div class="label">Cover Image</div>
+          <div class="drop-wrap">
+            <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+            <div class="drop-hint">Choose a high-resolution image for more capacity.</div>
+          </div>
+          <div id="imageInfo" class="hint"></div>
+          <div id="capacityWrap" class="hint" style="display:none;">
+            Capacity preview:
+            <div class="bar"><span id="capacityBar"></span></div>
+            <div class="inline">
+              <span id="capacityText" class="pill"></span>
+              <span id="scaleText" class="pill"></span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">Audio to Hide</div>
+          <div class="drop-wrap">
+            <input type="file" id="audioInput" accept="audio/*" onchange="updateCapacityUI()">
+            <div class="drop-hint">Any common format works (mp3, m4a, wav, ogg, etc.).</div>
+          </div>
+          <div id="audioInfo" class="hint"></div>
+        </div>
+      </div>
+
+      <div class="inline" style="margin-top:8px;">
+        <button onclick="encodeAudio()">Encode Audio into Image</button>
+        <button class="secondary" id="downloadStegoBtn" style="display:none;">Download Stego Image</button>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+
+      <div class="preview-wrap" style="margin-top:16px;">
+        <div class="card">
+          <div class="label">Image Preview</div>
+          <div class="canvas-frame">
+            <img id="preview" style="display:none; max-width:100%; max-height:300px;">
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">Stego Preview</div>
+          <div class="canvas-frame">
+            <img id="stegoPreview" style="display:none; max-width:100%; max-height:300px;">
+          </div>
         </div>
       </div>
     </div>
-    <div class="card">
-      <div class="label">Audio to Hide</div>
-      <div class="drop-wrap">
-        <input type="file" id="audioInput" accept="audio/*" onchange="updateCapacityUI()">
-        <div class="drop-hint">Any common format works (mp3, m4a, wav, ogg, etc.).</div>
+
+    <!-- Decode Panel -->
+    <div id="panel-decode" class="tab-panel" role="tabpanel" aria-labelledby="tab-decode">
+      <div class="section-title">
+        <span>Decode</span>
+        <span class="pill">Opens popup player layer</span>
       </div>
-      <div id="audioInfo" class="hint"></div>
-    </div>
-  </div>
 
-  <div class="inline" style="margin-top:8px;">
-    <button onclick="encodeAudio()">Encode Audio into Image</button>
-    <button class="secondary" id="downloadStegoBtn" style="display:none;">Download Stego Image</button>
-  </div>
-
-  <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
-
-  <div class="section-title">
-    <span>Decode</span>
-    <span class="pill">Opens popup player layer</span>
-  </div>
-
-  <div class="row">
-    <div class="card">
-      <div class="label">Stego Image (to decode)</div>
-      <div class="drop-wrap">
-        <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()">
-        <div class="drop-hint">Select a previously generated stego image.</div>
+      <div class="row">
+        <div class="card">
+          <div class="label">Stego Image (to decode)</div>
+          <div class="drop-wrap">
+            <input type="file" id="stegoInput" accept="image/*" onchange="previewStego()">
+            <div class="drop-hint">Select a previously generated stego image.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="label">Actions</div>
+          <div class="inline" style="margin-top:6px;">
+            <button onclick="decodeAudio()">Decode Audio from Image</button>
+            <a id="downloadDecodedBtn" class="download">
+              <button class="secondary" type="button" style="display:none;">Download Decoded Audio</button>
+            </a>
+          </div>
+          <div class="hint">Tip: Decoding opens a modal player and enables download.</div>
+        </div>
       </div>
-    </div>
-    <div class="card">
-      <div class="label">Actions</div>
-      <div class="inline" style="margin-top:6px;">
-        <button onclick="decodeAudio()">Decode Audio from Image</button>
-        <a id="downloadDecodedBtn" class="download">
-          <button class="secondary" type="button" style="display:none;">Download Decoded Audio</button>
-        </a>
-      </div>
-      <div class="hint">Tip: Decoding opens a modal player and enables download.</div>
     </div>
   </div>
 
   <div id="status">Ready.</div>
-
-  <div class="preview-wrap" style="margin-top:16px;">
-    <div class="card">
-      <div class="label">Image Preview</div>
-      <div class="canvas-frame">
-        <img id="preview" style="display:none; max-width:100%; max-height:300px;">
-      </div>
-    </div>
-    <div class="card">
-      <div class="label">Stego Preview</div>
-      <div class="canvas-frame">
-        <img id="stegoPreview" style="display:none; max-width:100%; max-height:300px;">
-      </div>
-    </div>
-  </div>
 
   <audio id="audioPlayer" controls style="display:none; margin-top: 20px;"></audio>
 
@@ -679,6 +738,35 @@ darkModeToggle.addEventListener('click', () => {
 (function() {
   const pref = localStorage.getItem('astg-theme');
   if (pref === 'dark') document.body.classList.add('dark-mode');
+})();
+
+// Tabs logic (no functional changes to encoding/decoding)
+(function initTabs(){
+  const tabs = [
+    {tab: document.getElementById('tab-encode'), panel: document.getElementById('panel-encode'), key: 'encode'},
+    {tab: document.getElementById('tab-decode'), panel: document.getElementById('panel-decode'), key: 'decode'},
+  ];
+  function activate(targetKey) {
+    tabs.forEach(({tab, panel, key}) => {
+      const active = key === targetKey;
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      panel.classList.toggle('active', active);
+    });
+    localStorage.setItem('astg-tab', targetKey);
+  }
+  tabs.forEach(({tab, key}) => {
+    tab.addEventListener('click', () => activate(key));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const idx = tabs.findIndex(t => t.key === key);
+        const next = e.key === 'ArrowRight' ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+        tabs[next].tab.focus();
+        activate(tabs[next].key);
+      }
+    });
+  });
+  const pref = localStorage.getItem('astg-tab');
+  activate(pref === 'decode' ? 'decode' : 'encode');
 })();
 
 function prettyBytes(bytes) {
