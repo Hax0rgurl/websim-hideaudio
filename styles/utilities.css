@@ -9,17 +9,43 @@
 @media (min-width: 1000px) {
   .preview-wrap { grid-template-columns: 1fr 1fr; }
 }
-.canvas-frame {
-  background: linear-gradient(180deg, rgba(148,163,184,0.08), transparent 50%);
-  border: 1px dashed color-mix(in oklab, var(--glass-border), var(--vw-pink) 28%);
-  border-radius: 14px;
-  padding: 10px;
-}
 
 /* Force all previews to be square frames */
 .canvas-frame, .player-image {
   aspect-ratio: 1 / 1;
 }
+
+/* Fixed 600x600 preview frame for main image previews */
+.canvas-frame {
+  width: 600px;
+  height: 600px;
+  margin: 0 auto; /* center within card */
+  display: grid;
+  place-items: center;
+}
+
+/* Ensure media inside the frame fills it while keeping aspect */
+.canvas-frame img,
+.canvas-frame canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Responsive fallback on narrow screens */
+@media (max-width: 660px) {
+  .canvas-frame {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+  .canvas-frame img,
+  .canvas-frame canvas {
+    width: 100%;
+    height: 100%;
+  }
+}
+
 #preview, #stegoPreview {
   object-fit: contain;
 }
