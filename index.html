@@ -9,10 +9,12 @@
       "imports": {
         "utils": "./src/utils.js",
         "stego": "./src/stego.js",
-        "ui": "./src/ui.js"
+        "ui": "./src/ui.js",
+        "cropperjs": "https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.esm.js"
       }
     }
     </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
   </head>
   <body>
     <div class="vw-grid"></div>
@@ -49,6 +51,9 @@
               <div class="drop-wrap">
                 <input type="file" id="imageInput" accept="image/*">
                 <div class="drop-hint">Choose a high-resolution image for more capacity.</div>
+              </div>
+              <div class="inline">
+                <button id="openCropBtn" type="button" class="secondary">Open Crop Tool (1:1)</button>
               </div>
               <div id="imageInfo" class="hint"></div>
               <div id="capacityWrap" class="hint" style="display:none;">
@@ -153,6 +158,43 @@
           </div>
           <div class="modal-footer">
             Tip: This plays the audio directly from what was embedded in the image (as a layer). You can close this window and continue.
+          </div>
+        </div>
+      </div>
+
+      <!-- Image Crop Modal -->
+      <div class="modal" id="cropModal" aria-hidden="true" role="dialog" aria-label="Crop image to 1:1">
+        <div class="modal-content" style="max-width: 1000px;">
+          <div class="modal-header">
+            <div class="modal-title">Crop Image (1:1 up to 3000×3000)</div>
+            <button class="modal-close" id="cropCloseBtn" type="button">Close</button>
+          </div>
+          <div class="modal-body">
+            <div class="player-layout" style="grid-template-columns: 1.4fr 1fr;">
+              <div style="background: linear-gradient(180deg, rgba(148,163,184,0.06), transparent 70%); border: 1px dashed var(--glass-border); border-radius: 12px; padding: 8px;">
+                <img id="cropImage" alt="Image to crop" style="max-width:100%; display:block;">
+              </div>
+              <div class="player-panel">
+                <div class="hint">
+                  - Drag to reposition the photo inside the square.<br>
+                  - Use mouse wheel or buttons to zoom. No upscaling if the image is small.<br>
+                  - Output is always square and capped at 3000×3000.
+                </div>
+                <div class="inline-controls">
+                  <button id="cropZoomInBtn" type="button">Zoom In</button>
+                  <button id="cropZoomOutBtn" type="button" class="secondary">Zoom Out</button>
+                  <button id="cropResetBtn" type="button" class="secondary">Reset</button>
+                  <button id="cropCenterBtn" type="button" class="secondary">Center</button>
+                </div>
+                <div class="inline-controls">
+                  <button id="cropConfirmBtn" type="button">Save Crop</button>
+                </div>
+                <div id="cropMeta" class="hint"></div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            Tip: If your image is smaller than 3000×3000, it will not be enlarged. You can enable resampling in a future update.
           </div>
         </div>
       </div>

@@ -12,6 +12,7 @@ import {
   capacityBytesForDims, embedBitsLSB, extractBitsLSB,
   buildHeader, parseHeader
 } from "stego";
+import Cropper from "cropperjs";
 
 // DOM refs
 const statusElement = document.getElementById('status');
@@ -44,6 +45,25 @@ const modalPauseBtn = document.getElementById('modalPauseBtn');
 const modalLoopChk = document.getElementById('modalLoopChk');
 const modalDownloadLink = document.getElementById('modalDownloadLink');
 const modalMeta = document.getElementById('modalMeta');
+
+// Cropper modal refs
+const cropModal = document.getElementById('cropModal');
+const cropCloseBtn = document.getElementById('cropCloseBtn');
+const openCropBtn = document.getElementById('openCropBtn');
+const cropImage = document.getElementById('cropImage');
+const cropZoomInBtn = document.getElementById('cropZoomInBtn');
+const cropZoomOutBtn = document.getElementById('cropZoomOutBtn');
+const cropResetBtn = document.getElementById('cropResetBtn');
+const cropCenterBtn = document.getElementById('cropCenterBtn');
+const cropConfirmBtn = document.getElementById('cropConfirmBtn');
+const cropMeta = document.getElementById('cropMeta');
+
+// State for cropping/encoding
+let currentImageObjectURL = null;
+let croppedBlob = null;
+let croppedImageBitmap = null;
+let originalImageDims = null;
+let cropper = null;
 
 // Theme persistence
 darkModeToggle.addEventListener('click', () => {
@@ -87,11 +107,14 @@ darkModeToggle.addEventListener('click', () => {
 // Image previews
 function previewImage() {
   const file = imageInput.files[0];
+  cleanupCroppedState();
   if (file) {
-    const url = URL.createObjectURL(file);
-    previewElement.src = url;
+    if (currentImageObjectURL) URL.revokeObjectURL(currentImageObjectURL);
+    currentImageObjectURL = URL.createObjectURL(file);
+    previewElement.src = currentImageObjectURL;
     previewElement.style.display = 'block';
     getImageDimsFromFile(file).then(({width, height}) => {
+      originalImageDims = { width, height };
       imageInfo.textContent = `Original size: ${width}×${height}`;
       updateCapacityUI();
     }).catch(() => {
@@ -99,6 +122,8 @@ function previewImage() {
     });
   }
 }
+
+// Stego preview unchanged
 function previewStego() {
   const file = stegoInput.files[0];
   if (file) {
@@ -108,50 +133,166 @@ function previewStego() {
   }
 }
 
+// Cropper helpers
+function openCropper() {
+  const file = imageInput.files[0];
+  if (!file) {
+    statusElement.textContent = 'Please choose an image first.';
+    return;
+  }
+  // Load the image into the cropper
+  const url = currentImageObjectURL || URL.createObjectURL(file);
+  if (!currentImageObjectURL) currentImageObjectURL = url;
+  cropImage.src = url;
+
+  // Wait for image load to init cropper
+  cropImage.onload = () => {
+    if (cropper) { cropper.destroy(); cropper = null; }
+    cropper = new Cropper(cropImage, {
+      viewMode: 1,
+      aspectRatio: 1,
+      dragMode: 'move',
+      autoCropArea: 1,
+      responsive: true,
+      background: false,
+      checkOrientation: true,
+      movable: true,
+      zoomable: true,
+      scalable: false,
+      rotatable: false,
+      modal: true,
+      wheelZoomRatio: 0.1,
+      ready() { updateCropMeta(); }
+    });
+
+    cropModal.classList.add('open');
+    cropModal.setAttribute('aria-hidden', 'false');
+  };
+}
+
+function closeCropperModal() {
+  cropModal.classList.remove('open');
+  cropModal.setAttribute('aria-hidden', 'true');
+}
+
+function updateCropMeta() {
+  if (!cropper) return;
+  const data = cropper.getData(true); // in natural image pixels
+  const img = cropper.image;
+  const naturalMin = Math.min(img.naturalWidth, img.naturalHeight);
+  const target = Math.min(3000, Math.floor(Math.min(naturalMin, data.width)));
+  cropMeta.textContent = `Crop box: ${Math.round(data.width)}×${Math.round(data.height)} • Output: ${target}×${target} (max 3000, no upscaling)`;
+}
+
+function cleanupCroppedState() {
+  if (croppedBlob) URL.revokeObjectURL(croppedImageBitmap?.src || '');
+  croppedBlob = null;
+  croppedImageBitmap = null;
+}
+
+// Handle crop confirm
+async function confirmCrop() {
+  if (!cropper) return;
+  const data = cropper.getData(true);
+  const imgEl = cropper.image;
+  const naturalMin = Math.min(imgEl.naturalWidth, imgEl.naturalHeight);
+
+  // Output side length: square, max 3000, but do not exceed available crop size or natural min (no upscaling)
+  const outSize = Math.min(3000, Math.floor(Math.min(naturalMin, data.width)));
+
+  const canvas = cropper.getCroppedCanvas({
+    width: outSize,
+    height: outSize,
+    imageSmoothingEnabled: true,
+    imageSmoothingQuality: 'high',
+    fillColor: '#000'
+  });
+
+  if (!canvas) {
+    statusElement.textContent = 'Failed to produce cropped canvas.';
+    return;
+  }
+
+  canvas.toBlob(async (blob) => {
+    if (!blob) {
+      statusElement.textContent = 'Failed to produce cropped image blob.';
+      return;
+    }
+    croppedBlob = blob;
+    const blobURL = URL.createObjectURL(blob);
+    // Update preview to cropped result
+    previewElement.src = blobURL;
+    previewElement.style.display = 'block';
+    imageInfo.textContent = `Cropped size: ${outSize}×${outSize}`;
+    // Prepare ImageBitmap for encode capacity and processing
+    croppedImageBitmap = await createImageBitmap(blob);
+    updateCapacityUI();
+    closeCropperModal();
+    statusElement.textContent = 'Crop saved.';
+  }, 'image/png');
+}
+
+// Cropper controls
+openCropBtn.addEventListener('click', openCropper);
+cropCloseBtn.addEventListener('click', closeCropperModal);
+cropModal.addEventListener('click', (e) => { if (e.target === cropModal) closeCropperModal(); });
+cropZoomInBtn.addEventListener('click', () => { if (cropper) { cropper.zoom(0.1); updateCropMeta(); } });
+cropZoomOutBtn.addEventListener('click', () => { if (cropper) { cropper.zoom(-0.1); updateCropMeta(); } });
+cropResetBtn.addEventListener('click', () => { if (cropper) { cropper.reset(); updateCropMeta(); } });
+cropCenterBtn.addEventListener('click', () => { if (!cropper) return; cropper.reset(); cropper.setData({ ...cropper.getData(true) }); updateCropMeta(); });
+cropConfirmBtn.addEventListener('click', confirmCrop);
+cropImage?.addEventListener('crop', updateCropMeta);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cropModal.classList.contains('open')) closeCropperModal(); });
+
 // Capacity UI
+function getActiveImageDims() {
+  if (croppedImageBitmap) return { width: croppedImageBitmap.width, height: croppedImageBitmap.height };
+  if (originalImageDims) return originalImageDims;
+  return null;
+}
+
 function updateCapacityUI() {
-  const imageFile = imageInput.files[0];
   const audioFile = audioInput.files[0];
-  if (!imageFile) {
+  const dims = getActiveImageDims();
+  if (!dims) {
     capacityWrap.style.display = 'none';
     audioInfo.textContent = audioFile ? `Audio size: ${prettyBytes(audioFile.size)}` : '';
     return;
   }
-  getImageDimsFromFile(imageFile).then(({width, height}) => {
-    const origPixels = width * height;
-    const audioSize = audioFile ? audioFile.size : 0;
 
-    const enc = new TextEncoder();
-    const mime = audioFile && audioFile.type ? audioFile.type : 'application/octet-stream';
-    const name = audioFile ? (audioFile.name || 'audio') : '';
-    const mimeBytes = enc.encode(mime);
-    const nameBytes = enc.encode(name);
-    const headerBytes = 4 + 4 + 1 + Math.min(255, mimeBytes.length) + 1 + Math.min(255, nameBytes.length);
+  const { width, height } = dims;
+  const origPixels = width * height;
+  const audioSize = audioFile ? audioFile.size : 0;
 
-    const totalBytes = headerBytes + audioSize;
+  const enc = new TextEncoder();
+  const mime = audioFile && audioFile.type ? audioFile.type : 'application/octet-stream';
+  const name = audioFile ? (audioFile.name || 'audio') : '';
+  const mimeBytes = enc.encode(mime);
+  const nameBytes = enc.encode(name);
+  const headerBytes = 4 + 4 + 1 + Math.min(255, mimeBytes.length) + 1 + Math.min(255, nameBytes.length);
+  const totalBytes = headerBytes + audioSize;
 
-    const bitsPerPixel = CHANNELS_USED * LSB_DEPTH;
-    const bytesPerPixel = bitsPerPixel / 8;
-    const pixelsNeeded = Math.ceil(totalBytes / bytesPerPixel);
+  const bitsPerPixel = CHANNELS_USED * LSB_DEPTH;
+  const bytesPerPixel = bitsPerPixel / 8;
+  const pixelsNeeded = Math.ceil(totalBytes / bytesPerPixel);
 
-    const scale = Math.sqrt((origPixels + pixelsNeeded) / origPixels);
-    const newW = Math.ceil(width * scale);
-    const newH = Math.ceil(height * scale);
-    const capacityBytes = capacityBytesForDims(newW, newH);
+  const scale = Math.sqrt((origPixels + pixelsNeeded) / Math.max(origPixels, 1));
+  const newW = Math.ceil(width * scale);
+  const newH = Math.ceil(height * scale);
+  const capacityBytes = capacityBytesForDims(newW, newH);
 
-    capacityWrap.style.display = 'block';
-    capacityText.textContent = `Capacity after scale: ${prettyBytes(capacityBytes)} (LSB depth: ${LSB_DEPTH}/channel)`;
-    scaleText.textContent = `Scale factor: ${scale.toFixed(3)}x`;
+  capacityWrap.style.display = 'block';
+  capacityText.textContent = `Capacity after scale: ${prettyBytes(capacityBytes)} (LSB depth: ${LSB_DEPTH}/channel)`;
+  scaleText.textContent = `Base image: ${width}×${height} • Scale factor: ${scale.toFixed(3)}x`;
 
-    if (audioFile) {
-      audioInfo.textContent = `Audio: ${audioFile.name} (${mime}) • ${prettyBytes(audioFile.size)}`;
-      const usedPct = Math.min(100, (totalBytes / capacityBytes) * 100);
-      capacityBar.style.width = usedPct.toFixed(1) + '%';
-    } else {
-      audioInfo.textContent = '';
-      capacityBar.style.width = '0%';
-    }
-  });
+  if (audioFile) {
+    audioInfo.textContent = `Audio: ${audioFile.name} (${mime}) • ${prettyBytes(audioFile.size)}`;
+    const usedPct = Math.min(100, (totalBytes / capacityBytes) * 100);
+    capacityBar.style.width = usedPct.toFixed(1) + '%';
+  } else {
+    audioInfo.textContent = '';
+    capacityBar.style.width = '0%';
+  }
 }
 
 // Modal player
@@ -205,10 +346,34 @@ async function encodeAudio() {
     statusElement.textContent = 'Encoding...';
     downloadStegoBtn.style.display = 'none';
 
-    const [imageBitmap, audioArrayBuffer] = await Promise.all([
-      createImageBitmap(imageFile),
-      audioFile.arrayBuffer()
-    ]);
+    // Prefer cropped bitmap if available; otherwise auto-crop to square capped at 3000
+    let imageBitmap;
+    if (croppedImageBitmap) {
+      imageBitmap = croppedImageBitmap;
+    } else {
+      // Auto square center-crop without upscaling, max 3000
+      const tmpBitmap = await createImageBitmap(imageFile);
+      const side = Math.min(tmpBitmap.width, tmpBitmap.height);
+      const outSide = Math.min(3000, side); // no upscaling
+      const sx = Math.floor((tmpBitmap.width - side) / 2);
+      const sy = Math.floor((tmpBitmap.height - side) / 2);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = outSide; canvas.height = outSide;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(tmpBitmap, sx, sy, side, side, 0, 0, outSide, outSide);
+      imageBitmap = await createImageBitmap(canvas);
+      // Also reflect in preview/info if user hasn't cropped manually
+      previewElement.src = canvas.toDataURL('image/png'); // preview only; not used for download
+      previewElement.style.display = 'block';
+      imageInfo.textContent = `Auto cropped (center) to ${outSide}×${outSide}. Use Crop Tool to reframe.`;
+      originalImageDims = { width: outSide, height: outSide };
+      updateCapacityUI();
+    }
+
+    const audioArrayBuffer = await audioFile.arrayBuffer();
 
     const audioBytes = new Uint8Array(audioArrayBuffer);
     const header = buildHeader(audioBytes.length, audioFile.type, audioFile.name);
@@ -220,7 +385,7 @@ async function encodeAudio() {
     const bitsPerPixel = CHANNELS_USED * LSB_DEPTH;
     const bytesPerPixel = bitsPerPixel / 8;
     const pixelsNeeded = Math.ceil(combined.length / bytesPerPixel);
-    const scale = Math.sqrt((origPixels + pixelsNeeded) / origPixels);
+    const scale = Math.sqrt((origPixels + pixelsNeeded) / Math.max(origPixels, 1));
 
     const canvas = document.createElement('canvas');
     const { w, h } = drawScaledImageToCover(canvas, imageBitmap, scale);
@@ -231,7 +396,6 @@ async function encodeAudio() {
     embedBitsLSB(imageData, combined, PRNG_SEED);
     ctx.putImageData(imageData, 0, 0);
 
-    // Use object URL preview (avoid base64 data URLs)
     canvas.toBlob((blob) => {
       if (!blob) {
         statusElement.textContent = 'Failed to create stego image blob.';
