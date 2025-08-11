@@ -6,12 +6,12 @@
 // removed function encodeAudio() {} (now here)
 // removed function decodeAudio() {} (now here)
 
-import { prettyBytes, getImageDimsFromFile, drawScaledImageToCover } from "./utils";
+import { prettyBytes, getImageDimsFromFile, drawScaledImageToCover } from "utils";
 import {
   LSB_DEPTH, CHANNELS_USED, PRNG_SEED,
   capacityBytesForDims, embedBitsLSB, extractBitsLSB,
   buildHeader, parseHeader
-} from "./stego";
+} from "stego";
 
 // DOM refs
 const statusElement = document.getElementById('status');
@@ -26,7 +26,7 @@ const imageInfo = document.getElementById('imageInfo');
 const audioInfo = document.getElementById('audioInfo');
 const downloadStegoBtn = document.getElementById('downloadStegoBtn');
 const downloadDecodedBtn = document.getElementById('downloadDecodedBtn');
-const downloadDecodedAnchor = document.getElementById('downloadDecodedBtn').parentElement;
+const downloadDecodedAnchor = document.getElementById('downloadDecodedBtn'); // fix: this is the anchor itself
 
 const encodeBtn = document.getElementById('encodeBtn');
 const decodeBtn = document.getElementById('decodeBtn');
