@@ -177,11 +177,17 @@ const gallery = new Gallery(room, galleryGrid, async (post) => {
 });
 gallery.init();
 
+function updateDropLabel(inputElement, file) {
+  const label = inputElement.closest('.drop-wrap')?.querySelector('.drop-main');
+  if (label && file) label.textContent = file.name;
+}
+
 // Image previews
 function previewImage() {
   const file = imageInput.files[0];
   cleanupCroppedState();
   if (file) {
+    updateDropLabel(imageInput, file);
     if (currentImageObjectURL) URL.revokeObjectURL(currentImageObjectURL);
     currentImageObjectURL = URL.createObjectURL(file);
     previewElement.src = currentImageObjectURL;
@@ -200,6 +206,7 @@ function previewImage() {
 function previewStego() {
   const file = stegoInput.files[0];
   if (file) {
+    updateDropLabel(stegoInput, file);
     const url = URL.createObjectURL(file);
     stegoPreviewElement.src = url;
     stegoPreviewElement.style.display = 'block';
@@ -332,6 +339,8 @@ function getActiveImageDims() {
 
 function updateCapacityUI() {
   const audioFile = audioInput.files[0];
+  if (audioFile) updateDropLabel(audioInput, audioFile);
+  
   const dims = getActiveImageDims();
   if (!dims) {
     capacityWrap.style.display = 'none';
