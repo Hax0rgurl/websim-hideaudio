@@ -36,11 +36,12 @@
   object-fit: contain;
 }
 
-/* --- Override: Fix encode previews to 400×400 regardless of image size --- */
+/* --- Override: Fix encode previews to 400×400 regardless of image size (Responsive) --- */
 .canvas-frame {
-  width: 400px !important;
-  height: 400px !important;
-  aspect-ratio: auto !important;
+  width: 100% !important;
+  max-width: 400px !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
   margin: 0 auto;
   display: grid;
   place-items: center;

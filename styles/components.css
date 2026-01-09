@@ -197,3 +197,17 @@ body.dark-mode .secondary:hover {
 
 /* Links */
 a.download { text-decoration: none; }
+
+@media (max-width: 600px) {
+  .drop-wrap { padding: 16px; min-height: 110px; }
+  .drop-icon { width: 24px; height: 24px; }
+  .card { padding: 12px; }
+  
+  button {
+    width: 100%; /* Full width buttons on mobile are easier to hit */
+    padding: 14px 20px;
+  }
+  .inline button, .inline-controls button, .brand button { width: auto; flex: 1; }
+  .brand button { width: auto; flex: inherit; } /* Exception for dark mode toggle */
+  #darkModeToggle { width: 100%; }
+}

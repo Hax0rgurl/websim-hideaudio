@@ -8,10 +8,24 @@
   margin: 0 0 16px;
   position: relative;
 }
+@media (max-width: 600px) {
+  .app-header {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+}
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+@media (max-width: 600px) {
+  .brand {
+    flex-direction: column;
+    gap: 8px;
+  }
 }
 .brand-badge {
   width: 44px;
@@ -84,12 +98,16 @@
 /* Tabs */
 .tabs {
   width: min(1100px, 100%);
-  display: grid;
-  grid-auto-flow: column;
-  justify-content: start;
+  display: flex;
+  overflow-x: auto;
   gap: 8px;
   margin: 8px 0 14px;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs .tab { flex-shrink: 0; }
 .tab {
   appearance: none;
   background: linear-gradient(180deg, color-mix(in oklab, var(--button-bg) 82%, black), var(--button-bg));
@@ -231,4 +249,28 @@
   font-size: 12px;
   color: color-mix(in oklab, var(--muted), var(--vw-pink) 25%);
   text-shadow: 0 0 6px rgba(110,231,255,0.25);
+}
+
+@media (max-width: 700px) {
+  .tools-bar {
+    grid-template-columns: 1fr;
+    position: static;
+    gap: 12px;
+  }
+  .tools-left {
+    display: flex;
+    width: 100%;
+  }
+  .tools-left button { flex: 1; justify-content: center; }
+  .tools-hint { display: none; }
+}
+
+@media (max-width: 600px) {
+  .section-title {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .section-title .pill { margin-left: 0; margin-top: 4px; }
+  .section-title::after { display: none; }
+  .container { padding: 16px; }
 }

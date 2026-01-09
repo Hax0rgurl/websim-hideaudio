@@ -17,5 +17,8 @@ body {
   color: var(--text-color);
   transition: background-color 0.3s, color 0.3s, background-image 0.5s ease;
 }
+@media (max-width: 600px) {
+  body { padding: 16px 12px 24px; }
+}
 
 /* Headings and micro text nuances kept minimal (component-level files handle specifics) */

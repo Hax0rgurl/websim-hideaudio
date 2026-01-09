@@ -13,6 +13,8 @@
 .modal-content {
   width: min(980px, 92vw);
   max-height: 92vh;
+  display: flex;
+  flex-direction: column;
   background: linear-gradient(180deg, color-mix(in oklab, var(--glass-elev), white 4%), color-mix(in oklab, var(--glass-bg), transparent 0%));
   color: var(--text-color);
   border-radius: 16px;
@@ -115,4 +117,28 @@
   width: 100%;
   height: 100%;
   display: block;
+}
+
+@media (max-width: 600px) {
+  .modal-content {
+    width: 100vw;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    border: none;
+  }
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+  }
+  .player-image {
+    max-height: 35vh;
+  }
+  .inline-controls {
+    justify-content: center;
+  }
+  .inline-controls button {
+    flex: 1;
+    min-width: 80px;
+  }
 }
