@@ -20,6 +20,7 @@ const room = new WebsimSocket();
 room.initialize();
 
 // DOM refs
+const toolsBar = document.getElementById('toolsBar');
 const statusElement = document.getElementById('status');
 const previewElement = document.getElementById('preview');
 const stegoPreviewElement = document.getElementById('stegoPreview');
@@ -128,6 +129,7 @@ darkModeToggle.addEventListener('click', () => {
 // Tabs
 (function initTabs(){
   const tabs = [
+    {tab: document.getElementById('tab-home'), panel: document.getElementById('panel-home'), key: 'home'},
     {tab: document.getElementById('tab-encode'), panel: document.getElementById('panel-encode'), key: 'encode'},
     {tab: document.getElementById('tab-decode'), panel: document.getElementById('panel-decode'), key: 'decode'},
     {tab: document.getElementById('tab-gallery'), panel: document.getElementById('panel-gallery'), key: 'gallery'},
@@ -139,6 +141,13 @@ darkModeToggle.addEventListener('click', () => {
       panel.classList.toggle('active', active);
     });
     localStorage.setItem('astg-tab', targetKey);
+
+    // Toggle Tools Bar (Only show on Encode)
+    if (targetKey === 'encode') {
+      toolsBar.style.display = 'grid'; 
+    } else {
+      toolsBar.style.display = 'none';
+    }
   }
   tabs.forEach(({tab, key}) => {
     tab.addEventListener('click', () => activate(key));
@@ -152,7 +161,13 @@ darkModeToggle.addEventListener('click', () => {
     });
   });
   const pref = localStorage.getItem('astg-tab');
-  activate(pref === 'decode' ? 'decode' : (pref === 'gallery' ? 'gallery' : 'encode'));
+  activate(pref || 'home');
+
+  // Wire Hero Buttons
+  const goEncodeBtn = document.getElementById('goEncodeBtn');
+  const goGalleryBtn = document.getElementById('goGalleryBtn');
+  if (goEncodeBtn) goEncodeBtn.onclick = () => activate('encode');
+  if (goGalleryBtn) goGalleryBtn.onclick = () => activate('gallery');
 })();
 
 // Gallery Integration

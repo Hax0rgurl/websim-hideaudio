@@ -274,3 +274,95 @@
   .section-title::after { display: none; }
   .container { padding: 16px; }
 }
+
+/* Hero / Home Panel */
+.hero-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px 0;
+  gap: 32px;
+}
+.hero-header h2 {
+  font-size: 32px;
+  margin: 16px 0 12px;
+  background: linear-gradient(90deg, #fff, var(--vw-cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 30px rgba(0,245,212,0.3);
+}
+.hero-text {
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+  color: var(--muted);
+  font-size: 16px;
+}
+.hero-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: rgba(255,106,213,0.15);
+  border: 1px solid rgba(255,106,213,0.4);
+  color: var(--vw-pink);
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 0 12px rgba(255,106,213,0.2);
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  width: 100%;
+}
+.step-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent);
+  border: 1px solid var(--glass-border);
+  padding: 24px;
+  border-radius: 16px;
+  text-align: left;
+  transition: transform 0.2s ease;
+}
+.step-card:hover {
+  transform: translateY(-4px);
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  border-color: var(--vw-cyan);
+}
+.step-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(37,99,235,0.1);
+  color: var(--vw-blue);
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+  font-size: 24px;
+}
+.step-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--text-color);
+}
+.step-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 10px;
+}
+.big-btn {
+  padding: 16px 32px;
+  font-size: 16px;
+  border-radius: 14px;
+}
