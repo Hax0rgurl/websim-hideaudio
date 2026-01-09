@@ -13,6 +13,11 @@ import {
   buildHeader, parseHeader
 } from "stego";
 import Cropper from "cropperjs";
+import { Gallery } from "gallery";
+
+// Initialize WebsimSocket
+const room = new WebsimSocket();
+room.initialize();
 
 // DOM refs
 const statusElement = document.getElementById('status');
@@ -26,6 +31,7 @@ const scaleText = document.getElementById('scaleText');
 const imageInfo = document.getElementById('imageInfo');
 const audioInfo = document.getElementById('audioInfo');
 const downloadStegoBtn = document.getElementById('downloadStegoBtn');
+const openPublishBtn = document.getElementById('openPublishBtn');
 const downloadDecodedBtn = document.getElementById('downloadDecodedBtn');
 const downloadDecodedAnchor = document.getElementById('downloadDecodedBtn'); // fix: this is the anchor itself
 
@@ -64,6 +70,13 @@ const overlayCloseBtn = document.getElementById('overlayCloseBtn');
 const openOverlayBtn = document.getElementById('openOverlayBtn');
 const overlayPreviewCanvas = document.getElementById('overlayPreviewCanvas');
 
+// Publish modal refs
+const publishModal = document.getElementById('publishModal');
+const publishCloseBtn = document.getElementById('publishCloseBtn');
+const publishTitle = document.getElementById('publishTitle');
+const publishArtist = document.getElementById('publishArtist');
+const confirmPublishBtn = document.getElementById('confirmPublishBtn');
+
 // Also wire top-of-page quick tool buttons
 const openCropBtnTop = document.getElementById('openCropBtnTop');
 const openOverlayBtnTop = document.getElementById('openOverlayBtnTop');
@@ -99,6 +112,7 @@ let cropper = null;
 // State: cropped base and branded (overlaid) result
 let baseCroppedBitmap = null; // square cropped without overlays
 let brandedBitmap = null;     // square with overlays baked
+let currentStegoBlob = null;  // Final encoded blob ready for download/upload
 
 // Theme persistence
 darkModeToggle.addEventListener('click', () => {
@@ -115,6 +129,7 @@ darkModeToggle.addEventListener('click', () => {
   const tabs = [
     {tab: document.getElementById('tab-encode'), panel: document.getElementById('panel-encode'), key: 'encode'},
     {tab: document.getElementById('tab-decode'), panel: document.getElementById('panel-decode'), key: 'decode'},
+    {tab: document.getElementById('tab-gallery'), panel: document.getElementById('panel-gallery'), key: 'gallery'},
   ];
   function activate(targetKey) {
     tabs.forEach(({tab, panel, key}) => {
@@ -136,8 +151,31 @@ darkModeToggle.addEventListener('click', () => {
     });
   });
   const pref = localStorage.getItem('astg-tab');
-  activate(pref === 'decode' ? 'decode' : 'encode');
+  activate(pref === 'decode' ? 'decode' : (pref === 'gallery' ? 'gallery' : 'encode'));
 })();
+
+// Gallery Integration
+const galleryGrid = document.getElementById('galleryGrid');
+const gallery = new Gallery(room, galleryGrid, async (post) => {
+  // On Play Callback
+  try {
+    statusElement.textContent = `Loading "${post.title}"...`;
+    // Fetch the image blob from the URL
+    const response = await fetch(post.image_url);
+    const blob = await response.blob();
+    
+    // Use reusable decode function
+    const { audioUrl, filename, mimeType, size } = await decodeStegoBlob(blob);
+    
+    // Open player
+    openPlayerModal(post.image_url, audioUrl, post.title || filename, mimeType, size);
+    statusElement.textContent = `Playing "${post.title}".`;
+  } catch (e) {
+    console.error(e);
+    statusElement.textContent = `Error playing song: ${e.message}`;
+  }
+});
+gallery.init();
 
 // Image previews
 function previewImage() {
@@ -732,6 +770,8 @@ async function encodeAudio() {
         statusElement.textContent = 'Failed to create stego image blob.';
         return;
       }
+      currentStegoBlob = blob; // Save for publish
+      
       const url = URL.createObjectURL(blob);
       stegoPreviewElement.src = url;
       stegoPreviewElement.style.display = 'block';
@@ -742,8 +782,11 @@ async function encodeAudio() {
         a.href = url;
         a.download = 'stego_image.png';
         a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 15000);
+        // setTimeout(() => URL.revokeObjectURL(url), 15000); // keep it alive for publishing
       };
+      
+      openPublishBtn.style.display = 'inline-block';
+      
     }, 'image/png');
 
     statusElement.textContent = `Audio encoded into image successfully! Result size: ${w}×${h} • LSB depth ${LSB_DEPTH}/channel`;
@@ -754,7 +797,60 @@ async function encodeAudio() {
   }
 }
 
-// Decode
+// Logic to decode audio from a Blob (used by both File Input and Gallery)
+async function decodeStegoBlob(blob) {
+  const image = await createImageBitmap(blob);
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = image.width;
+  canvas.height = image.height;
+  ctx.drawImage(image, 0, 0);
+
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const capacityBytes = capacityBytesForDims(canvas.width, canvas.height);
+  const probeLen = Math.min(2048, capacityBytes);
+  
+  let audioData, mimeType = 'audio/mp3', filename = 'decoded-audio.mp3';
+
+  try {
+    const probe = extractBitsLSB(imageData, probeLen, PRNG_SEED);
+    const meta = parseHeader(probe);
+    if (meta) {
+      const totalLen = meta.headerTotal + meta.byteLength;
+      if (totalLen > capacityBytes) throw new Error('Declared length exceeds capacity.');
+      const all = extractBitsLSB(imageData, totalLen, PRNG_SEED);
+      audioData = all.slice(meta.headerTotal, totalLen);
+      mimeType = meta.mime || 'application/octet-stream';
+      const defaultExt = (mimeType.split('/')[1] || 'bin').split(';')[0];
+      filename = meta.name || ('decoded-audio.' + defaultExt);
+      if (!/\.[a-z0-9]+$/i.test(filename)) filename += '.' + defaultExt;
+    } else {
+      throw new Error('No LSB header found, trying legacy decoding.');
+    }
+  } catch (e) {
+    // Legacy fallback
+    const data = imageData.data;
+    const audioLength = (data[0] << 16) | (data[1] << 8) | data[2];
+    const totalAvailable = Math.floor(data.length / 4) * 3;
+    if (audioLength <= 0 || audioLength > totalAvailable) {
+      throw new Error('No valid embedded audio found.');
+    }
+    audioData = new Uint8Array(audioLength);
+    for (let i = 0; i < audioLength; i++) {
+      const offset = (i + 1) * 4;
+      audioData[i] = data[offset + (i % 3)];
+    }
+    mimeType = 'audio/mp3';
+    filename = 'decoded-audio.mp3';
+  }
+
+  const audioBlob = new Blob([audioData], { type: mimeType });
+  const audioUrl = URL.createObjectURL(audioBlob);
+  
+  return { audioUrl, filename, mimeType, size: audioData.byteLength };
+}
+
+// Decode button handler (File Input)
 async function decodeAudio() {
   const stegoFile = stegoInput.files[0];
   if (!stegoFile) {
@@ -763,53 +859,8 @@ async function decodeAudio() {
   }
   try {
     statusElement.textContent = 'Decoding...';
-    const image = await createImageBitmap(stegoFile);
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = image.width;
-    canvas.height = image.height;
-    ctx.drawImage(image, 0, 0);
-
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-
-    const capacityBytes = capacityBytesForDims(canvas.width, canvas.height);
-    const probeLen = Math.min(2048, capacityBytes);
-    let audioData, mimeType = 'audio/mp3', filename = 'decoded-audio.mp3';
-
-    try {
-      const probe = extractBitsLSB(imageData, probeLen, PRNG_SEED);
-      const meta = parseHeader(probe);
-      if (meta) {
-        const totalLen = meta.headerTotal + meta.byteLength;
-        if (totalLen > capacityBytes) throw new Error('Declared length exceeds capacity.');
-        const all = extractBitsLSB(imageData, totalLen, PRNG_SEED);
-        audioData = all.slice(meta.headerTotal, totalLen);
-        mimeType = meta.mime || 'application/octet-stream';
-        const defaultExt = (mimeType.split('/')[1] || 'bin').split(';')[0];
-        filename = meta.name || ('decoded-audio.' + defaultExt);
-        if (!/\.[a-z0-9]+$/i.test(filename)) filename += '.' + defaultExt;
-      } else {
-        throw new Error('No LSB header found, trying legacy decoding.');
-      }
-    } catch (e) {
-      // Legacy fallback (kept from original implementation)
-      const data = imageData.data;
-      const audioLength = (data[0] << 16) | (data[1] << 8) | data[2];
-      const totalAvailable = Math.floor(data.length / 4) * 3;
-      if (audioLength <= 0 || audioLength > totalAvailable) {
-        throw new Error('No valid embedded audio found.');
-      }
-      audioData = new Uint8Array(audioLength);
-      for (let i = 0; i < audioLength; i++) {
-        const offset = (i + 1) * 4; // +1 to skip first pixel
-        audioData[i] = data[offset + (i % 3)];
-      }
-      mimeType = 'audio/mp3';
-      filename = 'decoded-audio.mp3';
-    }
-
-    const audioBlob = new Blob([audioData], { type: mimeType });
-    const audioUrl = URL.createObjectURL(audioBlob);
+    
+    const { audioUrl, filename, mimeType, size } = await decodeStegoBlob(stegoFile);
 
     const audioPlayer = document.getElementById('audioPlayer');
     audioPlayer.src = audioUrl;
@@ -820,7 +871,7 @@ async function decodeAudio() {
     downloadDecodedBtn.style.display = 'inline-block';
 
     const imageURL = URL.createObjectURL(stegoFile);
-    openPlayerModal(imageURL, audioUrl, filename, mimeType, audioData.byteLength);
+    openPlayerModal(imageURL, audioUrl, filename, mimeType, size);
 
     statusElement.textContent = 'Audio decoded successfully! A popup player has been opened.';
   } catch (error) {
@@ -828,6 +879,39 @@ async function decodeAudio() {
     statusElement.textContent = 'Error decoding audio: ' + error.message;
   }
 }
+
+// Publish Modal Handlers
+function openPublish() {
+  if (!currentStegoBlob) return;
+  publishTitle.value = '';
+  publishArtist.value = '';
+  publishModal.classList.add('open');
+  publishModal.setAttribute('aria-hidden', 'false');
+}
+function closePublish() {
+  publishModal.classList.remove('open');
+  publishModal.setAttribute('aria-hidden', 'true');
+}
+openPublishBtn.addEventListener('click', openPublish);
+publishCloseBtn.addEventListener('click', closePublish);
+confirmPublishBtn.addEventListener('click', async () => {
+  if (!currentStegoBlob) return;
+  confirmPublishBtn.disabled = true;
+  confirmPublishBtn.textContent = 'Uploading...';
+  try {
+    await gallery.uploadPost(currentStegoBlob, publishTitle.value, publishArtist.value);
+    statusElement.textContent = 'Song published to Community Gallery!';
+    closePublish();
+    // Switch to gallery tab
+    document.getElementById('tab-gallery').click();
+  } catch (e) {
+    console.error(e);
+    statusElement.textContent = 'Upload failed: ' + e.message;
+  } finally {
+    confirmPublishBtn.disabled = false;
+    confirmPublishBtn.textContent = 'Publish Now';
+  }
+});
 
 // Wire inputs and buttons
 imageInput.addEventListener('change', previewImage);
