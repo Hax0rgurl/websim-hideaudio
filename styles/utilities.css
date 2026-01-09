@@ -52,3 +52,15 @@
   max-height: none !important;
   object-fit: contain;
 }
+
+/* Loading pulse animation text */
+.pulse {
+  animation: pulse-opacity 1.5s infinite ease-in-out;
+  color: var(--vw-cyan);
+  font-weight: 600;
+}
+@keyframes pulse-opacity {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}

@@ -43,6 +43,7 @@ const stegoInput = document.getElementById('stegoInput');
 
 // Modal refs
 const playerModal = document.getElementById('playerModal');
+const playerModalTitle = document.getElementById('playerModalTitle');
 const modalCloseBtn = document.getElementById('modalCloseBtn');
 const modalImage = document.getElementById('modalImage');
 const modalAudio = document.getElementById('modalAudio');
@@ -158,21 +159,32 @@ darkModeToggle.addEventListener('click', () => {
 const galleryGrid = document.getElementById('galleryGrid');
 const gallery = new Gallery(room, galleryGrid, async (post) => {
   // On Play Callback
+  // 1. Immediate UI feedback: Open modal in loading state
+  openPlayerModal(
+    post.image_url, 
+    null, // audioURL null indicates loading state
+    post.title || 'Untitled Song', 
+    post.artist || 'Unknown Artist',
+    null, 0
+  );
+
   try {
     statusElement.textContent = `Loading "${post.title}"...`;
-    // Fetch the image blob from the URL
+    
+    // 2. Fetch and decode in background
     const response = await fetch(post.image_url);
     const blob = await response.blob();
     
-    // Use reusable decode function
+    // Decode (this can take a moment for large images)
     const { audioUrl, filename, mimeType, size } = await decodeStegoBlob(blob);
     
-    // Open player
-    openPlayerModal(post.image_url, audioUrl, post.title || filename, mimeType, size);
+    // 3. Update modal with ready audio
+    updatePlayerModalAudio(audioUrl, mimeType, size);
     statusElement.textContent = `Playing "${post.title}".`;
   } catch (e) {
     console.error(e);
     statusElement.textContent = `Error playing song: ${e.message}`;
+    modalMeta.innerHTML = `<span style="color:var(--vw-pink)">Error: ${e.message}</span>`;
   }
 });
 gallery.init();
@@ -387,29 +399,59 @@ function updateCapacityUI() {
 let modalImageURL = null;
 let modalAudioURL = null;
 
-function openPlayerModal(imageURL, audioURL, filename, mimeType, sizeBytes) {
+function openPlayerModal(imageURL, audioURL, title, artist, mimeType, sizeBytes) {
+  // Cleanup old URLs if changing
   if (modalImageURL && modalImageURL !== imageURL) URL.revokeObjectURL(modalImageURL);
-  if (modalAudioURL && modalAudioURL !== audioURL) URL.revokeObjectURL(modalAudioURL);
+  if (modalAudioURL && modalAudioURL !== audioURL && modalAudioURL) URL.revokeObjectURL(modalAudioURL);
 
   modalImageURL = imageURL;
-  modalAudioURL = audioURL;
-
   modalImage.src = imageURL || '';
-  modalAudio.src = audioURL || '';
-  modalAudio.loop = !!modalLoopChk.checked;
 
-  modalDownloadLink.href = audioURL || '#';
-  modalDownloadLink.download = filename || 'decoded-audio';
+  // Set Title and Artist Display
+  playerModalTitle.innerHTML = `
+    <div style="line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width: 90%;">${title}</div>
+    <div style="font-size:12px; font-weight:400; opacity:0.7; margin-top:2px;">${artist}</div>
+  `;
 
-  modalMeta.textContent = `File: ${filename || 'decoded-audio'} • Type: ${mimeType || 'application/octet-stream'} • Size: ${prettyBytes(sizeBytes || 0)}`;
+  if (audioURL) {
+    setupAudioInModal(audioURL, mimeType, sizeBytes);
+  } else {
+    // Loading State
+    modalAudioURL = null;
+    modalAudio.removeAttribute('src');
+    modalAudio.style.opacity = '0.5';
+    modalPlayBtn.disabled = true;
+    modalPauseBtn.disabled = true;
+    modalMeta.innerHTML = '<span class="pulse">Extracting audio from image...</span>';
+    modalDownloadLink.style.display = 'none';
+  }
 
   playerModal.classList.add('open');
   playerModal.setAttribute('aria-hidden', 'false');
+}
+
+function updatePlayerModalAudio(audioURL, mimeType, sizeBytes) {
+  setupAudioInModal(audioURL, mimeType, sizeBytes);
+}
+
+function setupAudioInModal(audioURL, mimeType, sizeBytes) {
+  modalAudioURL = audioURL;
+  modalAudio.src = audioURL;
+  modalAudio.style.opacity = '1';
+  modalPlayBtn.disabled = false;
+  modalPauseBtn.disabled = false;
+  modalAudio.loop = !!modalLoopChk.checked;
+
+  modalDownloadLink.href = audioURL || '#';
+  // modalDownloadLink.download = 'decoded-audio'; // Managed by UI wiring elsewhere if needed
+
+  modalMeta.textContent = `Type: ${mimeType || 'MP3'} • Size: ${prettyBytes(sizeBytes || 0)}`;
 
   modalAudio.play().catch(() => {
     statusElement.textContent = 'Decoded. Press Play in the popup to start audio.';
   });
 }
+
 function closePlayerModal() {
   modalAudio.pause();
   playerModal.classList.remove('open');
@@ -881,7 +923,8 @@ async function decodeAudio() {
     // downloadDecodedBtn.style.display = 'inline-block';
 
     const imageURL = URL.createObjectURL(stegoFile);
-    openPlayerModal(imageURL, audioUrl, filename, mimeType, size);
+    // For manual uploads, we use filename as title and 'Imported File' as artist context
+    openPlayerModal(imageURL, audioUrl, filename, 'Imported File', mimeType, size);
 
     statusElement.textContent = 'Audio decoded successfully! A popup player has been opened.';
   } catch (error) {
