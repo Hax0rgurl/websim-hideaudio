@@ -875,9 +875,10 @@ async function decodeAudio() {
     audioPlayer.src = audioUrl;
     audioPlayer.style.display = 'none';
 
-    downloadDecodedAnchor.href = audioUrl;
-    downloadDecodedAnchor.download = filename;
-    downloadDecodedBtn.style.display = 'inline-block';
+    // Audio download disabled per request
+    // downloadDecodedAnchor.href = audioUrl;
+    // downloadDecodedAnchor.download = filename;
+    // downloadDecodedBtn.style.display = 'inline-block';
 
     const imageURL = URL.createObjectURL(stegoFile);
     openPlayerModal(imageURL, audioUrl, filename, mimeType, size);
