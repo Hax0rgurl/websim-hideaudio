@@ -10,5 +10,10 @@ export function initTheme() {
   }
 
   const pref = localStorage.getItem('astg-theme');
-  if (pref === 'dark') document.body.classList.add('dark-mode');
+  // Default to dark mode if no preference is saved, or if 'dark' is explicitly saved
+  if (pref === 'light') {
+    document.body.classList.remove('dark-mode');
+  } else {
+    document.body.classList.add('dark-mode');
+  }
 }
