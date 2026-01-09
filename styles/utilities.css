@@ -32,7 +32,7 @@
 .canvas-frame, .player-image {
   aspect-ratio: 1 / 1;
 }
-#preview, #stegoPreview {
+#preview, #stegoPreview, #step2Preview, #finalStegoPreview {
   object-fit: contain;
 }
 
@@ -46,7 +46,7 @@
   display: grid;
   place-items: center;
 }
-#preview, #stegoPreview {
+#preview, #stegoPreview, #step2Preview, #finalStegoPreview {
   width: 100% !important;
   height: 100% !important;
   max-height: none !important;

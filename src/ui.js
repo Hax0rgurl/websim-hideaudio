@@ -88,6 +88,9 @@ const lineHeightRange = document.getElementById('lineHeightRange');
 const textMarginRange = document.getElementById('textMarginRange');
 const neonGlowChk = document.getElementById('neonGlowChk');
 
+// Decode Step Refs
+const decodeBtn = document.getElementById('decodeBtn');
+
 // Modal refs (Player)
 const playerModal = document.getElementById('playerModal');
 const playerModalTitle = document.getElementById('playerModalTitle');
@@ -673,10 +676,18 @@ async function encodeAudio() {
   }, 'image/png');
 }
 
-// Enhance previews to appear square in UI
-ensureSquarePreviewFrame();
-
 // (encodeAudio replaced above)
+
+// Stego Input Listener (Update label)
+stegoInput.addEventListener('change', () => {
+  const file = stegoInput.files[0];
+  if (file) updateDropLabel(stegoInput, file);
+});
+
+// Decode Button Listener
+if (decodeBtn) {
+  decodeBtn.addEventListener('click', decodeAudio);
+}
 
 // Logic to decode audio from a Blob (used by both File Input and Gallery)
 async function decodeStegoBlob(blob) {
@@ -796,9 +807,3 @@ confirmPublishBtn.addEventListener('click', async () => {
   }
 });
 
-// Wire inputs and buttons
-imageInput.addEventListener('change', previewImage);
-audioInput.addEventListener('change', updateCapacityUI);
-stegoInput.addEventListener('change', previewStego);
-encodeBtn.addEventListener('click', encodeAudio);
-decodeBtn.addEventListener('click', decodeAudio);
