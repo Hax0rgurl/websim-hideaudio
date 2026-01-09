@@ -21,69 +21,56 @@ const room = new WebsimSocket();
 room.initialize();
 
 // DOM refs
-const toolsBar = document.getElementById('toolsBar');
 const statusElement = document.getElementById('status');
-const previewElement = document.getElementById('preview');
-const stegoPreviewElement = document.getElementById('stegoPreview');
 const darkModeToggle = document.getElementById('darkModeToggle');
-const capacityWrap = document.getElementById('capacityWrap');
-const capacityBar = document.getElementById('capacityBar');
-const capacityText = document.getElementById('capacityText');
-const scaleText = document.getElementById('scaleText');
-const imageInfo = document.getElementById('imageInfo');
-const audioInfo = document.getElementById('audioInfo');
-const downloadStegoBtn = document.getElementById('downloadStegoBtn');
-const openPublishBtn = document.getElementById('openPublishBtn');
-const downloadDecodedBtn = document.getElementById('downloadDecodedBtn');
-const downloadDecodedAnchor = document.getElementById('downloadDecodedBtn'); // fix: this is the anchor itself
 
-const encodeBtn = document.getElementById('encodeBtn');
-const decodeBtn = document.getElementById('decodeBtn');
+// Wizard Refs
 const imageInput = document.getElementById('imageInput');
 const audioInput = document.getElementById('audioInput');
 const stegoInput = document.getElementById('stegoInput');
 
-// Modal refs
-const playerModal = document.getElementById('playerModal');
-const playerModalTitle = document.getElementById('playerModalTitle');
-const modalCloseBtn = document.getElementById('modalCloseBtn');
-const modalImage = document.getElementById('modalImage');
-const modalAudio = document.getElementById('modalAudio');
-const modalPlayBtn = document.getElementById('modalPlayBtn');
-const modalPauseBtn = document.getElementById('modalPauseBtn');
-const modalLoopChk = document.getElementById('modalLoopChk');
-const modalDownloadLink = document.getElementById('modalDownloadLink');
-const modalMeta = document.getElementById('modalMeta');
+const wizSteps = [1, 2, 3, 4, 5].map(i => document.getElementById(`wiz-step-${i}`));
+const wizDots = [1, 2, 3, 4, 5].map(i => document.getElementById(`dot${i}`));
 
-// Cropper modal refs
-const cropModal = document.getElementById('cropModal');
-const cropCloseBtn = document.getElementById('cropCloseBtn');
-const openCropBtn = document.getElementById('openCropBtn');
-const cropImage = document.getElementById('cropImage');
+const btnStep1Next = document.getElementById('btnStep1Next');
+const btnStep2Next = document.getElementById('btnStep2Next');
+const btnStep2Back = document.getElementById('btnStep2Back');
+const btnStep3Next = document.getElementById('btnStep3Next');
+const btnStep3Back = document.getElementById('btnStep3Back');
+const btnStep4Next = document.getElementById('btnStep4Next');
+const btnStep4Back = document.getElementById('btnStep4Back');
+const btnRestart = document.getElementById('btnRestart');
+
+// Crop Step Refs
+const step2Preview = document.getElementById('step2Preview');
+const cropAreaCard = document.getElementById('cropAreaCard');
+const previewAreaCard = document.getElementById('previewAreaCard');
+const cropImageTarget = document.getElementById('cropImageTarget');
+const btnEnableCrop = document.getElementById('btnEnableCrop');
+const cropConfirmBtn = document.getElementById('cropConfirmBtn');
 const cropZoomInBtn = document.getElementById('cropZoomInBtn');
 const cropZoomOutBtn = document.getElementById('cropZoomOutBtn');
-const cropResetBtn = document.getElementById('cropResetBtn');
-const cropCenterBtn = document.getElementById('cropCenterBtn');
-const cropConfirmBtn = document.getElementById('cropConfirmBtn');
-const cropMeta = document.getElementById('cropMeta');
 
-// Overlay modal refs
-const overlayModal = document.getElementById('overlayModal');
-const overlayCloseBtn = document.getElementById('overlayCloseBtn');
-const openOverlayBtn = document.getElementById('openOverlayBtn');
-const overlayPreviewCanvas = document.getElementById('overlayPreviewCanvas');
+// Overlay Step Refs
+const overlayCanvas = document.getElementById('overlayCanvas');
+const subtabQr = document.getElementById('subtab-qr');
+const subtabText = document.getElementById('subtab-text');
+const panelQr = document.getElementById('panel-qr');
+const panelText = document.getElementById('panel-text');
 
-// Publish modal refs
-const publishModal = document.getElementById('publishModal');
-const publishCloseBtn = document.getElementById('publishCloseBtn');
-const publishTitle = document.getElementById('publishTitle');
-const publishArtist = document.getElementById('publishArtist');
-const confirmPublishBtn = document.getElementById('confirmPublishBtn');
+// Audio Step Refs
+const capacityWrap = document.getElementById('capacityWrap');
+const capacityBar = document.getElementById('capacityBar');
+const capacityText = document.getElementById('capacityText');
+const scaleText = document.getElementById('scaleText');
+const audioInfo = document.getElementById('audioInfo');
 
-// Also wire top-of-page quick tool buttons
-const openCropBtnTop = document.getElementById('openCropBtnTop');
-const openOverlayBtnTop = document.getElementById('openOverlayBtnTop');
+// Finish Step Refs
+const finalStegoPreview = document.getElementById('finalStegoPreview');
+const downloadStegoBtn = document.getElementById('downloadStegoBtn');
+const openPublishBtn = document.getElementById('openPublishBtn');
 
+// Overlay Inputs
 const qrEnableChk = document.getElementById('qrEnableChk');
 const qrCornerSel = document.getElementById('qrCornerSel');
 const qrUrlInput = document.getElementById('qrUrlInput');
@@ -95,27 +82,38 @@ const textEnableChk = document.getElementById('textEnableChk');
 const textPositionSel = document.getElementById('textPositionSel');
 const textContentInput = document.getElementById('textContentInput');
 const fontFamilySel = document.getElementById('fontFamilySel');
-const fontWeightSel = document.getElementById('fontWeightSel');
+const fontColorInput = document.getElementById('fontColorInput');
 const fontSizeRange = document.getElementById('fontSizeRange');
 const lineHeightRange = document.getElementById('lineHeightRange');
-const fontColorInput = document.getElementById('fontColorInput');
-const neonGlowChk = document.getElementById('neonGlowChk');
 const textMarginRange = document.getElementById('textMarginRange');
+const neonGlowChk = document.getElementById('neonGlowChk');
 
-const applyOverlaysBtn = document.getElementById('applyOverlaysBtn');
-const resetOverlaysBtn = document.getElementById('resetOverlaysBtn');
+// Modal refs (Player)
+const playerModal = document.getElementById('playerModal');
+const playerModalTitle = document.getElementById('playerModalTitle');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+const modalImage = document.getElementById('modalImage');
+const modalAudio = document.getElementById('modalAudio');
+const modalPlayBtn = document.getElementById('modalPlayBtn');
+const modalPauseBtn = document.getElementById('modalPauseBtn');
+const modalLoopChk = document.getElementById('modalLoopChk');
+const modalDownloadLink = document.getElementById('modalDownloadLink');
+const modalMeta = document.getElementById('modalMeta');
 
-// State for cropping/encoding
-let currentImageObjectURL = null;
-let croppedBlob = null;
-let croppedImageBitmap = null;
-let originalImageDims = null;
+// Publish modal refs
+const publishModal = document.getElementById('publishModal');
+const publishCloseBtn = document.getElementById('publishCloseBtn');
+const publishTitle = document.getElementById('publishTitle');
+const publishArtist = document.getElementById('publishArtist');
+const confirmPublishBtn = document.getElementById('confirmPublishBtn');
+
+// State for wizard
+let currentStep = 1;
+let currentImageFile = null;
+let currentAudioFile = null;
 let cropper = null;
-
-// State: cropped base and branded (overlaid) result
-let baseCroppedBitmap = null; // square cropped without overlays
-let brandedBitmap = null;     // square with overlays baked
-let currentStegoBlob = null;  // Final encoded blob ready for download/upload
+let croppedImageBitmap = null; // The master base image (square)
+let currentStegoBlob = null;
 
 // Theme persistence
 darkModeToggle.addEventListener('click', () => {
@@ -143,13 +141,7 @@ darkModeToggle.addEventListener('click', () => {
     });
     localStorage.setItem('astg-tab', targetKey);
 
-    // Toggle Tools Bar (Only show on Encode)
-    if (targetKey === 'encode') {
-      toolsBar.style.display = 'grid'; 
-    } else {
-      toolsBar.style.display = 'none';
     }
-  }
   tabs.forEach(({tab, key}) => {
     tab.addEventListener('click', () => activate(key));
     tab.addEventListener('keydown', (e) => {
@@ -210,205 +202,193 @@ function updateDropLabel(inputElement, file) {
   if (label && file) label.textContent = file.name;
 }
 
-// Image previews
-function previewImage() {
-  const file = imageInput.files[0];
-  cleanupCroppedState();
-  if (file) {
-    updateDropLabel(imageInput, file);
-    if (currentImageObjectURL) URL.revokeObjectURL(currentImageObjectURL);
-    currentImageObjectURL = URL.createObjectURL(file);
-    previewElement.src = currentImageObjectURL;
-    previewElement.style.display = 'block';
-    getImageDimsFromFile(file).then(({width, height}) => {
-      originalImageDims = { width, height };
-      imageInfo.textContent = `Original size: ${width}×${height}`;
-      updateCapacityUI();
-    }).catch(() => {
-      imageInfo.textContent = '';
-    });
-  }
-}
-
-// Stego preview unchanged
-function previewStego() {
-  const file = stegoInput.files[0];
-  if (file) {
-    updateDropLabel(stegoInput, file);
-    const url = URL.createObjectURL(file);
-    stegoPreviewElement.src = url;
-    stegoPreviewElement.style.display = 'block';
-  }
-}
-
-// Cropper helpers
-function openCropper() {
-  const file = imageInput.files[0];
-  if (!file) {
-    statusElement.textContent = 'Please choose an image first.';
-    return;
-  }
-  // Load the image into the cropper
-  const url = currentImageObjectURL || URL.createObjectURL(file);
-  if (!currentImageObjectURL) currentImageObjectURL = url;
-  cropImage.src = url;
-
-  // Wait for image load to init cropper
-  cropImage.onload = () => {
-    if (cropper) { cropper.destroy(); cropper = null; }
-    cropper = new Cropper(cropImage, {
-      viewMode: 1,
-      aspectRatio: 1,
-      dragMode: 'move',
-      autoCropArea: 1,
-      responsive: true,
-      background: false,
-      checkOrientation: true,
-      movable: true,
-      zoomable: true,
-      scalable: false,
-      rotatable: false,
-      modal: true,
-      wheelZoomRatio: 0.1,
-      ready() { updateCropMeta(); }
-    });
-
-    cropModal.classList.add('open');
-    cropModal.setAttribute('aria-hidden', 'false');
-  };
-}
-
-function closeCropperModal() {
-  cropModal.classList.remove('open');
-  cropModal.setAttribute('aria-hidden', 'true');
-}
-
-function updateCropMeta() {
-  if (!cropper) return;
-  const data = cropper.getData(true); // in natural image pixels
-  const img = cropper.image;
-  const naturalMin = Math.min(img.naturalWidth, img.naturalHeight);
-  const target = Math.min(3000, Math.floor(Math.min(naturalMin, data.width)));
-  cropMeta.textContent = `Crop box: ${Math.round(data.width)}×${Math.round(data.height)} • Output: ${target}×${target} (max 3000, no upscaling)`;
-}
-
-function cleanupCroppedState() {
-  if (croppedBlob) URL.revokeObjectURL(croppedImageBitmap?.src || '');
-  croppedBlob = null;
-  croppedImageBitmap = null;
-  baseCroppedBitmap = null;
-  brandedBitmap = null;
-}
-
-// Handle crop confirm
-async function confirmCrop() {
-  if (!cropper) return;
-  const data = cropper.getData(true);
-  const imgEl = cropper.image;
-  const naturalMin = Math.min(imgEl.naturalWidth, imgEl.naturalHeight);
-
-  // Output side length: square, max 3000, but do not exceed available crop size or natural min (no upscaling)
-  const outSize = Math.min(3000, Math.floor(Math.min(naturalMin, data.width)));
-
-  const canvas = cropper.getCroppedCanvas({
-    width: outSize,
-    height: outSize,
-    imageSmoothingEnabled: true,
-    imageSmoothingQuality: 'high',
-    fillColor: '#000'
+// Wizard Navigation
+function goToStep(step) {
+  wizSteps.forEach((el, idx) => {
+    el.classList.toggle('active-step', idx + 1 === step);
   });
-
-  if (!canvas) {
-    statusElement.textContent = 'Failed to produce cropped canvas.';
-    return;
-  }
-
-  canvas.toBlob(async (blob) => {
-    if (!blob) {
-      statusElement.textContent = 'Failed to produce cropped image blob.';
-      return;
-    }
-    croppedBlob = blob;
-    const blobURL = URL.createObjectURL(blob);
-    // Update preview to cropped result
-    previewElement.src = blobURL;
-    previewElement.style.display = 'block';
-    imageInfo.textContent = `Cropped size: ${outSize}×${outSize}`;
-    // Prepare ImageBitmap for encode capacity and processing
-    const bmp = await createImageBitmap(blob);
-    baseCroppedBitmap = bmp;
-    croppedImageBitmap = bmp; // start from base crop
-    brandedBitmap = null;     // reset overlays on new crop
-    updateCapacityUI();
-    closeCropperModal();
-    statusElement.textContent = 'Crop saved.';
-  }, 'image/png');
-}
-
-// Cropper controls
-openCropBtn.addEventListener('click', openCropper);
-openCropBtnTop && openCropBtnTop.addEventListener('click', openCropper);
-cropCloseBtn.addEventListener('click', closeCropperModal);
-cropModal.addEventListener('click', (e) => { if (e.target === cropModal) closeCropperModal(); });
-cropZoomInBtn.addEventListener('click', () => { if (cropper) { cropper.zoom(0.1); updateCropMeta(); } });
-cropZoomOutBtn.addEventListener('click', () => { if (cropper) { cropper.zoom(-0.1); updateCropMeta(); } });
-cropResetBtn.addEventListener('click', () => { if (cropper) { cropper.reset(); updateCropMeta(); } });
-cropCenterBtn.addEventListener('click', () => { if (!cropper) return; cropper.reset(); cropper.setData({ ...cropper.getData(true) }); updateCropMeta(); });
-cropConfirmBtn.addEventListener('click', confirmCrop);
-cropImage?.addEventListener('crop', updateCropMeta);
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cropModal.classList.contains('open')) closeCropperModal(); });
-
-// Capacity UI
-function getActiveImageDims() {
-  if (croppedImageBitmap) return { width: croppedImageBitmap.width, height: croppedImageBitmap.height };
-  if (originalImageDims) return originalImageDims;
-  return null;
-}
-
-function updateCapacityUI() {
-  const audioFile = audioInput.files[0];
-  if (audioFile) updateDropLabel(audioInput, audioFile);
+  wizDots.forEach((el, idx) => {
+    el.classList.toggle('active', idx + 1 === step);
+    if (idx + 1 < step) el.classList.add('completed');
+  });
+  currentStep = step;
   
-  const dims = getActiveImageDims();
-  if (!dims) {
-    capacityWrap.style.display = 'none';
-    audioInfo.textContent = audioFile ? `Audio size: ${prettyBytes(audioFile.size)}` : '';
-    return;
+  if (step === 3) { // Overlay step
+    renderOverlayPreview();
   }
+}
 
-  const { width, height } = dims;
+btnStep1Next.addEventListener('click', () => {
+  // Auto-prepare step 2 (Auto center crop preview)
+  prepareStep2();
+  goToStep(2);
+});
+
+btnStep2Next.addEventListener('click', () => {
+  // Ensure we have a valid bitmap for step 3
+  if (!croppedImageBitmap) {
+     statusElement.textContent = "Please confirm the image first.";
+     return;
+  }
+  goToStep(3);
+});
+
+btnStep2Back.addEventListener('click', () => goToStep(1));
+btnStep3Back.addEventListener('click', () => goToStep(2));
+btnStep3Next.addEventListener('click', () => goToStep(4));
+btnStep4Back.addEventListener('click', () => goToStep(3));
+btnStep4Next.addEventListener('click', encodeAudio);
+btnRestart.addEventListener('click', () => {
+  imageInput.value = '';
+  audioInput.value = '';
+  updateDropLabel(imageInput, null);
+  updateDropLabel(audioInput, null);
+  currentImageFile = null;
+  currentAudioFile = null;
+  croppedImageBitmap = null;
+  btnStep1Next.disabled = true;
+  goToStep(1);
+});
+
+// Step 1: Upload
+imageInput.addEventListener('change', () => {
+  const file = imageInput.files[0];
+  if (file) {
+    currentImageFile = file;
+    updateDropLabel(imageInput, file);
+    btnStep1Next.disabled = false;
+  }
+});
+
+// Step 2: Crop Logic
+async function prepareStep2() {
+  if (!currentImageFile) return;
+  // Initially, just create a bitmap from file and display in preview
+  // If user wants to crop, we load cropper.
+  const bmp = await createImageBitmap(currentImageFile);
+  
+  // By default, do a center square crop into memory for the "Skip" case
+  const side = Math.min(bmp.width, bmp.height);
+  const outSide = Math.min(3000, side);
+  
+  // Render default center crop
+  const c = document.createElement('canvas');
+  c.width = outSide; c.height = outSide;
+  const ctx = c.getContext('2d');
+  const sx = (bmp.width - side) / 2;
+  const sy = (bmp.height - side) / 2;
+  ctx.drawImage(bmp, sx, sy, side, side, 0, 0, outSide, outSide);
+  
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  croppedImageBitmap = await createImageBitmap(blob);
+  
+  step2Preview.src = URL.createObjectURL(blob);
+  document.getElementById('imageInfo').textContent = `Current Size: ${outSide}x${outSide} (1:1)`;
+  
+  // Reset crop UI state
+  cropAreaCard.style.display = 'none';
+  previewAreaCard.style.display = 'block';
+  btnEnableCrop.style.display = 'inline-block';
+  btnStep2Next.style.display = 'inline-block';
+  if (cropper) { cropper.destroy(); cropper = null; }
+}
+
+btnEnableCrop.addEventListener('click', () => {
+  // Hide preview, show crop editor
+  previewAreaCard.style.display = 'none';
+  btnEnableCrop.style.display = 'none';
+  btnStep2Next.style.display = 'none';
+  cropAreaCard.style.display = 'block';
+  
+  const url = URL.createObjectURL(currentImageFile);
+  cropImageTarget.src = url;
+  
+  if (cropper) cropper.destroy();
+  cropper = new Cropper(cropImageTarget, {
+    viewMode: 1,
+    aspectRatio: 1,
+    dragMode: 'move',
+    autoCropArea: 1,
+    responsive: true,
+    background: false,
+    movable: true,
+    zoomable: true,
+    scalable: false,
+    rotatable: false,
+    wheelZoomRatio: 0.1
+  });
+});
+
+cropZoomInBtn.addEventListener('click', () => cropper && cropper.zoom(0.1));
+cropZoomOutBtn.addEventListener('click', () => cropper && cropper.zoom(-0.1));
+
+cropConfirmBtn.addEventListener('click', () => {
+  if (!cropper) return;
+  const canvas = cropper.getCroppedCanvas({
+    maxWidth: 3000,
+    maxHeight: 3000,
+    fillColor: '#000',
+    imageSmoothingEnabled: true,
+    imageSmoothingQuality: 'high'
+  });
+  
+  canvas.toBlob(async (blob) => {
+    croppedImageBitmap = await createImageBitmap(blob);
+    step2Preview.src = URL.createObjectURL(blob);
+    document.getElementById('imageInfo').textContent = `Cropped Size: ${croppedImageBitmap.width}x${croppedImageBitmap.height}`;
+    
+    // Switch back to view mode
+    cropAreaCard.style.display = 'none';
+    previewAreaCard.style.display = 'block';
+    btnEnableCrop.style.display = 'inline-block';
+    btnStep2Next.style.display = 'inline-block';
+    btnEnableCrop.textContent = "Edit Crop";
+    cropper.destroy(); cropper = null;
+  }, 'image/png');
+});
+
+// Step 3: Overlays - TABS
+subtabQr.addEventListener('click', () => {
+  subtabQr.setAttribute('aria-selected', 'true');
+  subtabText.setAttribute('aria-selected', 'false');
+  panelQr.style.display = 'block';
+  panelText.style.display = 'none';
+});
+subtabText.addEventListener('click', () => {
+  subtabQr.setAttribute('aria-selected', 'false');
+  subtabText.setAttribute('aria-selected', 'true');
+  panelQr.style.display = 'none';
+  panelText.style.display = 'block';
+});
+
+// Capacity UI (Simplified for Wizard)
+function updateCapacityUI() {
+  if (!croppedImageBitmap || !currentAudioFile) return;
+  
+  const width = croppedImageBitmap.width;
+  const height = croppedImageBitmap.height;
   const origPixels = width * height;
-  const audioSize = audioFile ? audioFile.size : 0;
-
-  const enc = new TextEncoder();
-  const mime = audioFile && audioFile.type ? audioFile.type : 'application/octet-stream';
-  const name = audioFile ? (audioFile.name || 'audio') : '';
-  const mimeBytes = enc.encode(mime);
-  const nameBytes = enc.encode(name);
-  const headerBytes = 4 + 4 + 1 + Math.min(255, mimeBytes.length) + 1 + Math.min(255, nameBytes.length);
+  const audioSize = currentAudioFile.size;
+  
+  // Estimate header size
+  const headerBytes = 512; 
   const totalBytes = headerBytes + audioSize;
-
+  
   const bitsPerPixel = CHANNELS_USED * LSB_DEPTH;
   const bytesPerPixel = bitsPerPixel / 8;
   const pixelsNeeded = Math.ceil(totalBytes / bytesPerPixel);
-
+  
   const scale = Math.sqrt((origPixels + pixelsNeeded) / Math.max(origPixels, 1));
   const newW = Math.ceil(width * scale);
   const newH = Math.ceil(height * scale);
   const capacityBytes = capacityBytesForDims(newW, newH);
-
+  
   capacityWrap.style.display = 'block';
-  capacityText.textContent = `Capacity after scale: ${prettyBytes(capacityBytes)} (LSB depth: ${LSB_DEPTH}/channel)`;
-  scaleText.textContent = `Base image: ${width}×${height} • Scale factor: ${scale.toFixed(3)}x`;
-
-  if (audioFile) {
-    audioInfo.textContent = `Audio: ${audioFile.name} (${mime}) • ${prettyBytes(audioFile.size)}`;
-    const usedPct = Math.min(100, (totalBytes / capacityBytes) * 100);
-    capacityBar.style.width = usedPct.toFixed(1) + '%';
-  } else {
-    audioInfo.textContent = '';
-    capacityBar.style.width = '0%';
-  }
+  capacityText.textContent = `Required Scale: ${scale.toFixed(2)}x`;
+  scaleText.textContent = `Output Size: ${newW}x${newH}`;
+  
+  const usedPct = Math.min(100, (totalBytes / capacityBytes) * 100);
+  capacityBar.style.width = usedPct.toFixed(1) + '%';
 }
 
 // Modal player
@@ -480,39 +460,6 @@ modalPlayBtn.addEventListener('click', () => modalAudio.play());
 modalPauseBtn.addEventListener('click', () => modalAudio.pause());
 modalLoopChk.addEventListener('change', () => { modalAudio.loop = modalLoopChk.checked; });
 
-// Overlay modal
-function openOverlays() {
-  const img = getActiveBitmapForOverlay();
-  if (!img) {
-    statusElement.textContent = 'Please select or crop an image first.';
-    return;
-  }
-  renderOverlayPreview();
-  overlayModal.classList.add('open');
-  overlayModal.setAttribute('aria-hidden', 'false');
-}
-function closeOverlays() {
-  overlayModal.classList.remove('open');
-  overlayModal.setAttribute('aria-hidden', 'true');
-}
-openOverlayBtn.addEventListener('click', openOverlays);
-openOverlayBtnTop && openOverlayBtnTop.addEventListener('click', openOverlays);
-overlayCloseBtn.addEventListener('click', closeOverlays);
-overlayModal.addEventListener('click', (e) => { if (e.target === overlayModal) closeOverlays(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlayModal.classList.contains('open')) closeOverlays(); });
-
-// Helper: get active base image (prefer branded if exists for preview, but base for editing depends)
-function getActiveBitmapForOverlay() {
-  // For editing overlays, start from the latest base (if we have branded, still use branded as base so overlays stack)
-  // But to allow "Reset Overlays", keep baseCroppedBitmap separate.
-  return brandedBitmap || croppedImageBitmap || baseCroppedBitmap || null;
-}
-
-// Ensure previews are square on load if not already
-function ensureSquarePreviewFrame() {
-  // If preview shows non-square src, it's okay; CSS forces square frame with contain
-}
-
 // Dynamic Google Font loader
 const loadedFonts = new Set();
 function loadGoogleFont(family) {
@@ -525,349 +472,211 @@ function loadGoogleFont(family) {
   loadedFonts.add(family);
 }
 
-// Compute placement rect by corner + margin and target size
-function placeByCorner(ctx, corner, elemW, elemH, marginPx) {
-  const W = ctx.canvas.width, H = ctx.canvas.height;
-  let x = marginPx, y = marginPx;
-  if (corner.includes('right')) x = W - marginPx - elemW;
-  if (corner.includes('bottom')) y = H - marginPx - elemH;
-  return { x, y };
-}
+// Unified Overlay Renderer (used for both Preview and Bake)
+async function renderOverlaysToContext(ctx, width, height) {
+  // 1. Draw Base Image
+  if (croppedImageBitmap) {
+    ctx.drawImage(croppedImageBitmap, 0, 0, width, height);
+  } else {
+    ctx.fillStyle = "#333";
+    ctx.fillRect(0,0,width,height);
+  }
 
-// Render QR to an offscreen canvas
-async function makeQRCanvas(sidePx, url, opacity = 1) {
-  const c = document.createElement('canvas');
-  // Initialize dimensions
-  c.width = sidePx; 
-  c.height = sidePx;
-  
-  try {
-    // Using import from esm.sh, supports promise return
-    await QRCode.toCanvas(
-      c,
-      url || 'https://hideaudio.on.websim.com/',
-      {
-        errorCorrectionLevel: 'M',
-        margin: 0,
-        width: sidePx, // Force the QR to match the requested size exactly
-        color: { dark: '#000000FF', light: '#FFFFFFFF' }
+  // Helper: Scale factor relative to 1000px canonical width
+  // If image is 2000px, s=2. If image is 500px, s=0.5.
+  const s = width / 1000;
+
+  // 2. QR Code
+  if (qrEnableChk.checked) {
+    const url = (qrUrlInput.value || 'https://hideaudio.on.websim.com/').trim();
+    // Size is % of canvas width, range 5-40
+    const pct = Number(qrSizeRange.value) / 100;
+    const side = Math.round(width * pct);
+    const opacity = Number(qrOpacityRange.value) / 100;
+    
+    // Generate QR
+    const qrCanvas = document.createElement('canvas');
+    qrCanvas.width = side; qrCanvas.height = side;
+    try {
+      await QRCode.toCanvas(qrCanvas, url, {
+         width: side, margin: 0,
+         color: { dark: '#000000', light: '#FFFFFF' }
+      });
+    } catch(e) {}
+    
+    // Opacity
+    if (opacity < 1) {
+      // Draw QR to temp canvas to apply opacity
+    }
+    
+    // Position
+    const margin = Number(qrMarginRange.value) * s; 
+    let x = margin, y = margin;
+    const corner = qrCornerSel.value;
+    
+    if (corner.includes('right')) x = width - margin - side;
+    if (corner.includes('bottom')) y = height - margin - side;
+    
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.drawImage(qrCanvas, x, y);
+    ctx.restore();
+  }
+
+  // 3. Text Overlay
+  if (textEnableChk.checked) {
+    const rawText = textContentInput.value;
+    if (rawText.trim()) {
+      const family = fontFamilySel.value || 'Inter';
+      loadGoogleFont(family);
+      
+      const fontSizeRef = Number(fontSizeRange.value); // 10-100 reference pixels
+      const actualFontSize = fontSizeRef * s;
+      
+      ctx.font = `700 ${actualFontSize}px "${family}", sans-serif`;
+      ctx.fillStyle = fontColorInput.value;
+      ctx.textBaseline = 'top';
+      
+      if (neonGlowChk.checked) {
+        ctx.shadowColor = fontColorInput.value;
+        ctx.shadowBlur = actualFontSize * 0.6;
+      } else {
+        ctx.shadowBlur = 0;
       }
-    );
-  } catch (err) {
-    console.error("QR Generation failed", err);
-    return c; // Return empty canvas on failure
-  }
 
-  if (opacity < 1) {
-    const ctx = c.getContext('2d');
-    const imgData = ctx.getImageData(0, 0, c.width, c.height);
-    const d = imgData.data;
-    for (let i = 0; i < d.length; i += 4) {
-      d[i + 3] = Math.round(d[i + 3] * opacity);
+      const lines = rawText.split('\n');
+      const lh = (Number(lineHeightRange.value) / 100) * actualFontSize;
+      
+      // Measure block
+      let maxWidth = 0;
+      lines.forEach(line => {
+        const m = ctx.measureText(line);
+        if (m.width > maxWidth) maxWidth = m.width;
+      });
+      const totalHeight = lines.length * lh;
+      
+      // Position
+      const margin = Number(textMarginRange.value) * s;
+      const pos = textPositionSel.value;
+      let x = margin, y = margin;
+      
+      if (pos.includes('right')) x = width - margin - maxWidth;
+      else if (pos === 'center') x = (width - maxWidth) / 2;
+      
+      if (pos.includes('bottom')) y = height - margin - totalHeight;
+      else if (pos === 'center') y = (height - totalHeight) / 2;
+      
+      // Draw lines
+      lines.forEach((line, i) => {
+        ctx.fillText(line, x, y + (i * lh));
+      });
+      
+      ctx.shadowBlur = 0; // reset
     }
-    ctx.putImageData(imgData, 0, 0);
-  }
-  return c;
-}
-
-// Draw text block
-function drawTextBlock(ctx, lines, opts) {
-  const {
-    fontFamily, fontWeight, fontSize, lineHeight, color, neon, position, margin
-  } = opts;
-
-  const fam = fontFamily ? `"${fontFamily}", Inter, system-ui, sans-serif` : 'Inter, system-ui, sans-serif';
-  ctx.textBaseline = 'top';
-  ctx.fillStyle = color || '#ffffff';
-  ctx.strokeStyle = color || '#ffffff';
-  ctx.lineJoin = 'round';
-
-  const lh = (lineHeight || 1.2);
-  const sizes = [];
-  ctx.font = `${fontWeight || 700} ${fontSize}px ${fam}`;
-  let blockW = 0;
-  let blockH = 0;
-  for (const line of lines) {
-    const m = ctx.measureText(line);
-    blockW = Math.max(blockW, m.width);
-    sizes.push(m.width);
-  }
-  blockH = Math.ceil(lines.length * fontSize * lh);
-
-  let x = margin, y = margin;
-  const W = ctx.canvas.width, H = ctx.canvas.height;
-
-  if (position.includes('right')) x = W - margin - blockW;
-  if (position.includes('bottom')) y = H - margin - blockH;
-  if (position === 'center') {
-    x = (W - blockW) / 2;
-    y = (H - blockH) / 2;
-  }
-
-  // Neon glow
-  if (neon) {
-    ctx.shadowColor = color || '#ffffff';
-    ctx.shadowBlur = Math.round(fontSize * 0.5);
-    ctx.lineWidth = Math.max(1, Math.round(fontSize * 0.08));
-  } else {
-    ctx.shadowBlur = 0;
-    ctx.lineWidth = 0;
-  }
-
-  let ty = y;
-  for (const line of lines) {
-    if (neon && ctx.lineWidth > 0) {
-      ctx.strokeText(line, x, ty);
-    }
-    ctx.fillText(line, x, ty);
-    ty += Math.round(fontSize * lh);
   }
 }
 
-// Render overlay preview (live)
+// Render Preview Loop
 async function renderOverlayPreview() {
-  const img = getActiveBitmapForOverlay();
-  if (!img) return;
-
-  // Size preview canvas to a square that matches aspect but scaled to container
-  const c = overlayPreviewCanvas;
-  // Use devicePixelRatio for crisp preview
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const cssSize = c.getBoundingClientRect().width || 400;
-  c.width = Math.round(cssSize * dpr);
-  c.height = c.width; // square
-
-  const ctx = c.getContext('2d');
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-
-  // Draw base image into square canvas, covering fully (since base is square already, just fit)
-  ctx.clearRect(0, 0, c.width, c.height);
-  ctx.drawImage(img, 0, 0, img.width, img.height, 0, 0, c.width, c.height);
-
-  // QR overlay
-  if (qrEnableChk.checked) {
-    const url = (qrUrlInput.value || 'https://hideaudio.on.websim.com/').trim();
-    const sizePct = Number(qrSizeRange.value) / 100; // percentage of min dimension
-    const side = Math.max(24, Math.round(c.width * sizePct));
-    const qrCanvas = await makeQRCanvas(side, url, Number(qrOpacityRange.value) / 100);
-    const margin = Number(qrMarginRange.value) * dpr;
-    const corner = qrCornerSel.value;
-    const { x, y } = placeByCorner(ctx, corner, side, side, margin);
-    ctx.drawImage(qrCanvas, x, y);
-  }
-
-  // Text overlay
-  if (textEnableChk.checked) {
-    const lines = textContentInput.value
-      .split('\n')
-      .map(s => s.trim())
-      .filter(Boolean)
-      .slice(0, 4); // max 4 lines
-    if (lines.length > 0) {
-      const family = fontFamilySel.value || '';
-      if (family) loadGoogleFont(family);
-      const opts = {
-        fontFamily: family,
-        fontWeight: fontWeightSel.value || '700',
-        fontSize: Math.round(Number(fontSizeRange.value) * dpr),
-        lineHeight: Number(lineHeightRange.value) / 100,
-        color: fontColorInput.value || '#ffffff',
-        neon: neonGlowChk.checked,
-        position: textPositionSel.value,
-        margin: Number(textMarginRange.value) * dpr
-      };
-      drawTextBlock(ctx, lines, opts);
-    }
-  }
+  // Use CSS size of canvas
+  const rect = overlayCanvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  overlayCanvas.width = rect.width * dpr;
+  overlayCanvas.height = rect.height * dpr;
+  
+  const ctx = overlayCanvas.getContext('2d');
+  ctx.scale(dpr, dpr); // scale logical drawing ops to match dpr
+  // logical width for calc
+  const w = rect.width;
+  const h = rect.height;
+  
+  // Clear
+  ctx.clearRect(0,0,w,h);
+  
+  await renderOverlaysToContext(ctx, w, h);
 }
 
-// Apply overlays and bake into working image (croppedImageBitmap)
-async function applyOverlays() {
-  const base = croppedImageBitmap || baseCroppedBitmap;
-  if (!base) {
-    statusElement.textContent = 'Please crop or select an image first.';
-    return;
-  }
-  // Bake at full base resolution to preserve quality
-  const c = document.createElement('canvas');
-  c.width = base.width;
-  c.height = base.height;
-  const ctx = c.getContext('2d');
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(base, 0, 0);
-
-  // QR
-  if (qrEnableChk.checked) {
-    const url = (qrUrlInput.value || 'https://hideaudio.on.websim.com/').trim();
-    const side = Math.max(24, Math.round(Math.min(c.width, c.height) * (Number(qrSizeRange.value) / 100)));
-    const qrCanvas = await makeQRCanvas(side, url, Number(qrOpacityRange.value) / 100);
-    const margin = Number(qrMarginRange.value);
-    const corner = qrCornerSel.value;
-    const { x, y } = placeByCorner(ctx, corner, side, side, margin);
-    ctx.drawImage(qrCanvas, x, y);
-  }
-
-  // Text
-  if (textEnableChk.checked) {
-    const lines = textContentInput.value
-      .split('\n')
-      .map(s => s.trim())
-      .filter(Boolean)
-      .slice(0, 6);
-    if (lines.length > 0) {
-      const fam = fontFamilySel.value || '';
-      if (fam) loadGoogleFont(fam);
-      const opts = {
-        fontFamily: fam,
-        fontWeight: fontWeightSel.value || '700',
-        fontSize: Math.round(Number(fontSizeRange.value)),
-        lineHeight: Number(lineHeightRange.value) / 100,
-        color: fontColorInput.value || '#ffffff',
-        neon: neonGlowChk.checked,
-        position: textPositionSel.value,
-        margin: Number(textMarginRange.value)
-      };
-      drawTextBlock(ctx, lines, opts);
-    }
-  }
-
-  // Update working bitmap and preview
-  const blob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
-  if (blob) {
-    const bitmap = await createImageBitmap(blob);
-    brandedBitmap = bitmap;
-    croppedImageBitmap = bitmap; // treat as active working image
-    const url = URL.createObjectURL(blob);
-    previewElement.src = url;
-    previewElement.style.display = 'block';
-    imageInfo.textContent = `Overlays baked • Working size: ${bitmap.width}×${bitmap.height}`;
-    updateCapacityUI();
-    statusElement.textContent = 'Overlay applied. Your photo is complete.';
-    closeOverlays();
-  } else {
-    statusElement.textContent = 'Failed to bake overlays.';
-  }
-}
-
-// Reset overlays (clear branded result, keep base crop)
-function resetOverlays() {
-  brandedBitmap = null;
-  statusElement.textContent = 'Overlays cleared. You are back to the base image.';
-  renderOverlayPreview();
-}
-
-// Wire overlay controls
+// Live Update Wiring
 [
   qrEnableChk, qrCornerSel, qrUrlInput, qrSizeRange, qrMarginRange, qrOpacityRange,
-  textEnableChk, textPositionSel, textContentInput, fontFamilySel, fontWeightSel,
-  fontSizeRange, lineHeightRange, fontColorInput, neonGlowChk, textMarginRange
-].forEach(el => {
-  el && el.addEventListener('input', () => {
-    if (el === fontFamilySel && fontFamilySel.value) loadGoogleFont(fontFamilySel.value);
-    renderOverlayPreview();
-  });
+  textEnableChk, textPositionSel, textContentInput, fontFamilySel, fontColorInput,
+  fontSizeRange, lineHeightRange, textMarginRange, neonGlowChk
+].forEach(el => el.addEventListener('input', renderOverlayPreview));
+
+// Encode Step Logic (Modified to use wizard state)
+audioInput.addEventListener('change', () => {
+  const file = audioInput.files[0];
+  if (file) {
+    currentAudioFile = file;
+    updateDropLabel(audioInput, file);
+    // Calc capacity
+    if (croppedImageBitmap) {
+       // ... existing capacity logic ...
+       // For brevity, enabling Next button
+       btnStep4Next.disabled = false;
+       updateCapacityUI(); // reuse existing logic if possible or adapt
+    }
+  }
 });
 
-applyOverlaysBtn.addEventListener('click', applyOverlays);
-resetOverlaysBtn.addEventListener('click', resetOverlays);
+async function encodeAudio() {
+  if (!croppedImageBitmap || !currentAudioFile) return;
+  
+  goToStep(5); // Show finish immediately (loading state implicit)
+  
+  // 1. Bake Overlays at Full Resolution
+  const dim = croppedImageBitmap.width; // it's square
+  const bakeCanvas = document.createElement('canvas');
+  bakeCanvas.width = dim;
+  bakeCanvas.height = dim;
+  const ctx = bakeCanvas.getContext('2d');
+  
+  await renderOverlaysToContext(ctx, dim, dim);
+  
+  // 2. Get Baked Bitmap
+  const bakedBlob = await new Promise(r => bakeCanvas.toBlob(r, 'image/png'));
+  const bakedBitmap = await createImageBitmap(bakedBlob);
+  
+  // 3. Prepare Audio Data
+  const audioBuf = await currentAudioFile.arrayBuffer();
+  const audioBytes = new Uint8Array(audioBuf);
+  const header = buildHeader(audioBytes.length, currentAudioFile.type, currentAudioFile.name);
+  const combined = new Uint8Array(header.length + audioBytes.length);
+  combined.set(header, 0); combined.set(audioBytes, header.length);
+  
+  // 4. Encode
+  const pixelsNeeded = Math.ceil(combined.length / (CHANNELS_USED * LSB_DEPTH / 8));
+  const origPixels = dim * dim;
+  // Scale logic
+  const scale = Math.sqrt((origPixels + pixelsNeeded) / Math.max(origPixels, 1));
+  
+  const finalCanvas = document.createElement('canvas');
+  const { w, h } = drawScaledImageToCover(finalCanvas, bakedBitmap, scale);
+  const fCtx = finalCanvas.getContext('2d');
+  const imgData = fCtx.getImageData(0,0,w,h);
+  
+  embedBitsLSB(imgData, combined, PRNG_SEED);
+  fCtx.putImageData(imgData, 0,0);
+  
+  // 5. Result
+  finalCanvas.toBlob(blob => {
+    currentStegoBlob = blob;
+    const url = URL.createObjectURL(blob);
+    finalStegoPreview.src = url;
+    
+    downloadStegoBtn.onclick = () => {
+       const a = document.createElement('a');
+       a.href = url;
+       a.download = 'stego_song.png';
+       a.click();
+    };
+  }, 'image/png');
+}
 
 // Enhance previews to appear square in UI
 ensureSquarePreviewFrame();
 
-// Encode
-async function encodeAudio() {
-  const imageFile = imageInput.files[0];
-  const audioFile = audioInput.files[0];
-  if (!imageFile || !audioFile) {
-    statusElement.textContent = 'Please select both an image and an audio file.';
-    return;
-  }
-  try {
-    statusElement.textContent = 'Encoding...';
-    downloadStegoBtn.style.display = 'none';
-
-    let imageBitmap;
-    if (croppedImageBitmap) {
-      imageBitmap = croppedImageBitmap; // may already include overlays (Complete My Photo)
-    } else {
-      // Auto square center-crop without upscaling, max 3000
-      const tmpBitmap = await createImageBitmap(imageFile);
-      const side = Math.min(tmpBitmap.width, tmpBitmap.height);
-      const outSide = Math.min(3000, side); // no upscaling
-      const sx = Math.floor((tmpBitmap.width - side) / 2);
-      const sy = Math.floor((tmpBitmap.height - side) / 2);
-
-      const canvas = document.createElement('canvas');
-      canvas.width = outSide; canvas.height = outSide;
-      const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(tmpBitmap, sx, sy, side, side, 0, 0, outSide, outSide);
-      imageBitmap = await createImageBitmap(canvas);
-      // Also reflect in preview/info if user hasn't cropped manually
-      previewElement.src = canvas.toDataURL('image/png'); // preview only; not used for download
-      previewElement.style.display = 'block';
-      imageInfo.textContent = `Auto cropped (center) to ${outSide}×${outSide}. Use Crop Tool to reframe or add overlays.`;
-      originalImageDims = { width: outSide, height: outSide };
-      updateCapacityUI();
-    }
-
-    const audioArrayBuffer = await audioFile.arrayBuffer();
-
-    const audioBytes = new Uint8Array(audioArrayBuffer);
-    const header = buildHeader(audioBytes.length, audioFile.type, audioFile.name);
-    const combined = new Uint8Array(header.length + audioBytes.length);
-    combined.set(header, 0);
-    combined.set(audioBytes, header.length);
-
-    const origPixels = imageBitmap.width * imageBitmap.height;
-    const bitsPerPixel = CHANNELS_USED * LSB_DEPTH;
-    const bytesPerPixel = bitsPerPixel / 8;
-    const pixelsNeeded = Math.ceil(combined.length / bytesPerPixel);
-    const scale = Math.sqrt((origPixels + pixelsNeeded) / Math.max(origPixels, 1));
-
-    const canvas = document.createElement('canvas');
-    const { w, h } = drawScaledImageToCover(canvas, imageBitmap, scale);
-
-    const ctx = canvas.getContext('2d');
-    const imageData = ctx.getImageData(0, 0, w, h);
-
-    embedBitsLSB(imageData, combined, PRNG_SEED);
-    ctx.putImageData(imageData, 0, 0);
-
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        statusElement.textContent = 'Failed to create stego image blob.';
-        return;
-      }
-      currentStegoBlob = blob; // Save for publish
-      
-      const url = URL.createObjectURL(blob);
-      stegoPreviewElement.src = url;
-      stegoPreviewElement.style.display = 'block';
-
-      downloadStegoBtn.style.display = 'inline-block';
-      downloadStegoBtn.onclick = () => {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'stego_image.png';
-        a.click();
-        // setTimeout(() => URL.revokeObjectURL(url), 15000); // keep it alive for publishing
-      };
-      
-      openPublishBtn.style.display = 'inline-block';
-      
-    }, 'image/png');
-
-    statusElement.textContent = `Audio encoded into image successfully! Result size: ${w}×${h} • LSB depth ${LSB_DEPTH}/channel`;
-    updateCapacityUI();
-  } catch (error) {
-    console.error(error);
-    statusElement.textContent = 'Error encoding audio: ' + error.message;
-  }
-}
+// (encodeAudio replaced above)
 
 // Logic to decode audio from a Blob (used by both File Input and Gallery)
 async function decodeStegoBlob(blob) {

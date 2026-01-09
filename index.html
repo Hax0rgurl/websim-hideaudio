@@ -35,17 +35,6 @@
       <button id="darkModeToggle" title="Toggle dark mode">Toggle Dark Mode</button>
     </div>
 
-    <!-- Quick Tools (top of page) -->
-    <div class="tools-bar" id="toolsBar" role="toolbar" aria-label="Quick tools" style="display:none;">
-      <div class="tools-left">
-        <button id="openCropBtnTop" type="button" title="Crop image to 1:1">Crop 1:1</button>
-        <button id="openOverlayBtnTop" type="button" class="secondary" title="Branding & Overlays">Branding & Overlays</button>
-      </div>
-      <div class="tools-hint">
-        - Make all photo previews 1:1 • See overlays live before committing • Click “Complete My Photo” to bake overlays
-      </div>
-    </div>
-
     <div class="tabs" role="tablist" aria-label="Encode/Decode tabs">
       <button class="tab" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true">How it Works</button>
       <button class="tab" role="tab" id="tab-encode" aria-controls="panel-encode" aria-selected="false">Encode</button>
@@ -99,44 +88,145 @@
 
         <div id="panel-encode" class="tab-panel" role="tabpanel" aria-labelledby="tab-encode">
           <div class="section-title">
-            <span>Encode</span>
-            <span class="pill">Non-destructive LSB • Grain-like spread</span>
+            <span>Encode Workflow</span>
+            <span class="pill">New v2.1</span>
           </div>
 
-          <div class="row">
+          <!-- Wizard Progress -->
+          <div class="wizard-progress">
+            <div class="step-dot active" id="dot1">1</div>
+            <div class="step-dot" id="dot2">2</div>
+            <div class="step-dot" id="dot3">3</div>
+            <div class="step-dot" id="dot4">4</div>
+            <div class="step-dot" id="dot5">5</div>
+          </div>
+
+          <!-- Step 1: Upload Photo -->
+          <div id="wiz-step-1" class="wizard-step active-step">
             <div class="card">
-              <div class="label">Cover Image</div>
+              <div class="label">1. Select Cover Image</div>
               <label class="drop-wrap" for="imageInput">
                 <div class="drop-icon">
-                  <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                   <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                 </div>
                 <div class="drop-main">Click to select Image</div>
-                <div class="drop-hint">or drag & drop high-res file</div>
+                <div class="drop-hint">High resolution recommended</div>
                 <input type="file" id="imageInput" accept="image/*" class="sr-only">
               </label>
-              
-              <div class="inline" style="margin-top: 12px;">
-                <button id="openCropBtn" type="button" class="secondary">
-                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="margin-right:6px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
-                  Open Crop Tool
-                </button>
-                <button id="openOverlayBtn" type="button" class="secondary">
-                   <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="margin-right:6px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></svg>
-                   Overlays
-                </button>
+            </div>
+            <div class="wizard-nav" style="justify-content: flex-end;">
+              <button id="btnStep1Next" type="button" disabled>Next: Edit Image</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Crop -->
+          <div id="wiz-step-2" class="wizard-step">
+            <div class="label">2. Crop Image</div>
+            <div class="hint" style="margin-bottom: 12px; font-size: 15px;">Does this image need to be cropped?</div>
+            
+            <div class="card" id="cropAreaCard" style="display:none; margin-bottom: 16px;">
+              <div style="height: 400px; background: #000; border-radius: 8px; overflow: hidden;">
+                <img id="cropImageTarget" style="max-width: 100%; display:block;">
               </div>
-              <div id="imageInfo" class="hint"></div>
-              <div id="capacityWrap" class="hint" style="display:none;">
-                Capacity preview:
-                <div class="bar"><span id="capacityBar"></span></div>
-                <div class="inline">
-                  <span id="capacityText" class="pill"></span>
-                  <span id="scaleText" class="pill"></span>
-                </div>
+              <div class="inline-controls" style="margin-top: 10px;">
+                <button id="cropZoomInBtn" class="secondary">Zoom +</button>
+                <button id="cropZoomOutBtn" class="secondary">Zoom -</button>
+                <button id="cropConfirmBtn" style="margin-left:auto;">Apply Crop</button>
               </div>
             </div>
+
+            <div class="card" id="previewAreaCard">
+              <div class="canvas-frame">
+                 <img id="step2Preview" style="max-width: 100%; max-height: 400px; object-fit:contain;">
+              </div>
+              <div id="imageInfo" class="hint"></div>
+            </div>
+
+            <div class="wizard-nav">
+              <button id="btnStep2Back" class="secondary" type="button">Back</button>
+              <div class="inline">
+                 <button id="btnEnableCrop" class="secondary" type="button">Yes, Crop It</button>
+                 <button id="btnStep2Next" type="button">Next: Overlays</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Overlays -->
+          <div id="wiz-step-3" class="wizard-step">
+            <div class="label">3. Branding & Overlays</div>
+            <div class="player-layout">
+               <div class="card">
+                  <div class="canvas-frame">
+                    <canvas id="overlayCanvas" style="width:100%; height:auto; aspect-ratio:1/1;"></canvas>
+                  </div>
+                  <div class="hint">Live preview (Scaled)</div>
+               </div>
+               
+               <div class="card">
+                  <!-- TABS FOR OVERLAYS -->
+                  <div class="tabs" style="margin-bottom: 12px;">
+                    <button class="tab" id="subtab-qr" aria-selected="true">QR Code</button>
+                    <button class="tab" id="subtab-text" aria-selected="false">Text</button>
+                  </div>
+
+                  <!-- QR Panel -->
+                  <div id="panel-qr">
+                    <div class="inline-controls">
+                      <label class="inline"><input type="checkbox" id="qrEnableChk" checked> Enable QR</label>
+                      <select id="qrCornerSel"><option value="top-left">Top Left</option><option value="top-right" selected>Top Right</option><option value="bottom-right">Bottom Right</option><option value="bottom-left">Bottom Left</option></select>
+                    </div>
+                    <input type="url" id="qrUrlInput" placeholder="https://..." value="https://hideaudio.on.websim.com/" style="width:100%; padding:8px; margin:8px 0; border-radius:8px; border:1px solid var(--border); background:var(--glass-bg); color:var(--text-color);">
+                    <div class="hint">Link to your song or profile</div>
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top:8px;">
+                      <label>Size <input type="range" id="qrSizeRange" min="5" max="40" value="15"></label>
+                      <label>Margin <input type="range" id="qrMarginRange" min="0" max="100" value="20"></label>
+                      <label>Opacity <input type="range" id="qrOpacityRange" min="20" max="100" value="100"></label>
+                    </div>
+                  </div>
+
+                  <!-- Text Panel -->
+                  <div id="panel-text" style="display:none;">
+                    <div class="inline-controls">
+                      <label class="inline"><input type="checkbox" id="textEnableChk"> Enable Text</label>
+                      <select id="textPositionSel"><option value="bottom-left" selected>Bottom Left</option><option value="bottom-right">Bottom Right</option><option value="top-left">Top Left</option><option value="top-right">Top Right</option><option value="center">Center</option></select>
+                    </div>
+                    <textarea id="textContentInput" rows="4" placeholder="Type here..." style="width:100%; padding:8px; margin:8px 0; border-radius:8px; border:1px solid var(--border); background:var(--glass-bg); color:var(--text-color); font-family:inherit;"></textarea>
+                    
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap:8px;">
+                       <select id="fontFamilySel">
+                          <option value="" selected>Default Font</option>
+                          <option value="Monoton">Monoton</option>
+                          <option value="Bungee Shade">Bungee Shade</option>
+                          <option value="Press Start 2P">Press Start 2P</option>
+                          <option value="Orbitron">Orbitron</option>
+                          <option value="Audiowide">Audiowide</option>
+                          <option value="Bangers">Bangers</option>
+                          <option value="Gloria Hallelujah">Gloria Hallelujah</option>
+                       </select>
+                       <input type="color" id="fontColorInput" value="#ffffff" style="width:100%; height:38px; padding:2px;">
+                    </div>
+                    
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top:8px;">
+                       <label>Size <input type="range" id="fontSizeRange" min="10" max="100" value="40"></label>
+                       <label>Line Height <input type="range" id="lineHeightRange" min="100" max="200" value="120"></label>
+                       <label>Margin <input type="range" id="textMarginRange" min="0" max="150" value="30"></label>
+                       <label class="inline" style="justify-self:start; margin-top:6px;"><input type="checkbox" id="neonGlowChk" checked> Neon Glow</label>
+                    </div>
+                  </div>
+
+               </div>
+            </div>
+
+            <div class="wizard-nav">
+              <button id="btnStep3Back" class="secondary" type="button">Back</button>
+              <button id="btnStep3Next" type="button">Next: Add Music</button>
+            </div>
+          </div>
+
+          <!-- Step 4: Audio -->
+          <div id="wiz-step-4" class="wizard-step">
+            <div class="label">4. Select Audio</div>
             <div class="card">
-              <div class="label">Audio to Hide</div>
               <label class="drop-wrap" for="audioInput">
                 <div class="drop-icon">
                   <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" /></svg>
@@ -146,31 +236,47 @@
                 <input type="file" id="audioInput" accept="audio/*" class="sr-only">
               </label>
               <div id="audioInfo" class="hint"></div>
-            </div>
-          </div>
-
-          <div class="inline" style="margin-top:8px;">
-            <button id="encodeBtn" type="button">Encode Audio into Image</button>
-            <button class="secondary" id="downloadStegoBtn" style="display:none;">Download Stego Image</button>
-            <button id="openPublishBtn" type="button" style="display:none; background-image: linear-gradient(180deg, #10b981, #059669);">Post to Gallery</button>
-          </div>
-
-          <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
-
-          <div class="preview-wrap" style="margin-top:16px;">
-            <div class="card">
-              <div class="label">Image Preview</div>
-              <div class="canvas-frame">
-                <img id="preview" style="display:none; max-width:100%; max-height:300px;">
+              
+              <div id="capacityWrap" class="hint" style="display:none; margin-top:16px;">
+                Capacity Check:
+                <div class="bar"><span id="capacityBar"></span></div>
+                <div class="inline">
+                  <span id="capacityText" class="pill"></span>
+                  <span id="scaleText" class="pill"></span>
+                </div>
               </div>
             </div>
-            <div class="card">
-              <div class="label">Stego Preview</div>
-              <div class="canvas-frame">
-                <img id="stegoPreview" style="display:none; max-width:100%; max-height:300px;">
-              </div>
+
+            <div class="wizard-nav">
+              <button id="btnStep4Back" class="secondary" type="button">Back</button>
+              <button id="btnStep4Next" type="button" disabled>Encode Now</button>
             </div>
           </div>
+
+          <!-- Step 5: Finish -->
+          <div id="wiz-step-5" class="wizard-step">
+            <div class="hero-layout" style="padding:10px 0;">
+               <div style="font-size:48px; color:var(--vw-cyan);">✓</div>
+               <h2>Encoded Successfully</h2>
+               <p class="hero-text">Your audio is now hidden inside this image.</p>
+               
+               <div class="card" style="margin: 0 auto; max-width: 400px;">
+                  <div class="canvas-frame">
+                    <img id="finalStegoPreview" style="width:100%; height:auto;">
+                  </div>
+               </div>
+
+               <div class="hero-actions">
+                 <button id="downloadStegoBtn" class="big-btn">Download Image</button>
+                 <button id="openPublishBtn" class="big-btn" style="background-image: linear-gradient(180deg, #10b981, #059669);">Publish to Gallery</button>
+               </div>
+               
+               <div style="margin-top:20px;">
+                 <button id="btnRestart" class="secondary">Start New</button>
+               </div>
+            </div>
+          </div>
+
         </div>
 
         <div id="panel-decode" class="tab-panel" role="tabpanel" aria-labelledby="tab-decode">
@@ -260,42 +366,7 @@
         </div>
       </div>
 
-      <!-- Image Crop Modal -->
-      <div class="modal" id="cropModal" aria-hidden="true" role="dialog" aria-label="Crop image to 1:1">
-        <div class="modal-content" style="max-width: 1000px;">
-          <div class="modal-header">
-            <div class="modal-title">Crop Image (1:1 up to 3000×3000)</div>
-            <button class="modal-close" id="cropCloseBtn" type="button">Close</button>
-          </div>
-          <div class="modal-body">
-            <div class="player-layout" style="grid-template-columns: 1.4fr 1fr;">
-              <div style="background: linear-gradient(180deg, rgba(148,163,184,0.06), transparent 70%); border: 1px dashed var(--glass-border); border-radius: 12px; padding: 8px;">
-                <img id="cropImage" alt="Image to crop" style="max-width:100%; display:block;">
-              </div>
-              <div class="player-panel">
-                <div class="hint">
-                  - Drag to reposition the photo inside the square.<br>
-                  - Use mouse wheel or buttons to zoom. No upscaling if the image is small.<br>
-                  - Output is always square and capped at 3000×3000.
-                </div>
-                <div class="inline-controls">
-                  <button id="cropZoomInBtn" type="button">Zoom In</button>
-                  <button id="cropZoomOutBtn" type="button" class="secondary">Zoom Out</button>
-                  <button id="cropResetBtn" type="button" class="secondary">Reset</button>
-                  <button id="cropCenterBtn" type="button" class="secondary">Center</button>
-                </div>
-                <div class="inline-controls">
-                  <button id="cropConfirmBtn" type="button">Save Crop</button>
-                </div>
-                <div id="cropMeta" class="hint"></div>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer">
-            Tip: If your image is smaller than 3000×3000, it will not be enlarged. You can enable resampling in a future update.
-          </div>
-        </div>
-      </div>
+      <!-- Crop Modal Removed (integrated into wizard) -->
 
       <!-- Publish Modal -->
       <div class="modal" id="publishModal" aria-hidden="true" role="dialog" aria-label="Publish to Gallery">
@@ -321,115 +392,7 @@
         </div>
       </div>
 
-      <!-- Branding & Overlays Modal -->
-      <div class="modal" id="overlayModal" aria-hidden="true" role="dialog" aria-label="Branding and overlays">
-        <div class="modal-content" style="max-width: 1080px;">
-          <div class="modal-header">
-            <div class="modal-title">Branding & Overlays (Preview is 1:1)</div>
-            <button class="modal-close" id="overlayCloseBtn" type="button">Close</button>
-          </div>
-          <div class="modal-body">
-            <div class="player-layout" style="grid-template-columns: 1.2fr 1fr;">
-              <div class="overlay-preview-wrap">
-                <div class="square-frame">
-                  <canvas id="overlayPreviewCanvas" class="square-canvas" aria-label="Overlay live preview"></canvas>
-                </div>
-                <div class="hint">This is a live preview. Nothing is committed until you press “Complete My Photo”.</div>
-              </div>
-              <div class="player-panel">
-                <div class="label">QR Code</div>
-                <div class="inline-controls">
-                  <label class="inline">
-                    <input type="checkbox" id="qrEnableChk" checked>
-                    Add QR
-                  </label>
-                  <select id="qrCornerSel" title="QR Corner">
-                    <option value="top-left">Top Left</option>
-                    <option value="top-right" selected>Top Right</option>
-                    <option value="bottom-right">Bottom Right</option>
-                    <option value="bottom-left">Bottom Left</option>
-                  </select>
-                </div>
-                <input type="url" id="qrUrlInput" placeholder="https://example.com" value="https://hideaudio.on.websim.com/" />
-                <div class="inline-controls">
-                  <label>Size
-                    <input type="range" id="qrSizeRange" min="6" max="28" value="14">
-                  </label>
-                  <label>Margin
-                    <input type="range" id="qrMarginRange" min="0" max="80" value="24">
-                  </label>
-                  <label>Opacity
-                    <input type="range" id="qrOpacityRange" min="30" max="100" value="100">
-                  </label>
-                </div>
-                <hr style="border:none;border-top:1px solid var(--glass-border);">
-
-                <div class="label">Text Overlay</div>
-                <div class="inline-controls">
-                  <label class="inline">
-                    <input type="checkbox" id="textEnableChk">
-                    Add Text
-                  </label>
-                  <select id="textPositionSel" title="Text Position">
-                    <option value="bottom-left" selected>Bottom Left</option>
-                    <option value="bottom-right">Bottom Right</option>
-                    <option value="top-left">Top Left</option>
-                    <option value="top-right">Top Right</option>
-                    <option value="center">Center</option>
-                  </select>
-                </div>
-                <textarea id="textContentInput" rows="3" placeholder="Type title, artist, or anything... One line per entry"></textarea>
-                <div class="inline-controls">
-                  <select id="fontFamilySel" title="Fun fonts">
-                    <option value="" selected>Default</option>
-                    <option value="Monoton">Monoton (neon)</option>
-                    <option value="Bungee Shade">Bungee Shade</option>
-                    <option value="Press Start 2P">Press Start 2P</option>
-                    <option value="Orbitron">Orbitron</option>
-                    <option value="Audiowide">Audiowide</option>
-                    <option value="Monofett">Monofett</option>
-                    <option value="Zen Dots">Zen Dots</option>
-                    <option value="Bangers">Bangers</option>
-                    <option value="Gloria Hallelujah">Gloria Hallelujah</option>
-                  </select>
-                  <select id="fontWeightSel" title="Weight">
-                    <option value="400">Regular</option>
-                    <option value="700" selected>Bold</option>
-                    <option value="900">Black</option>
-                  </select>
-                  <label>Size
-                    <input type="range" id="fontSizeRange" min="12" max="96" value="36">
-                  </label>
-                  <label>Line
-                    <input type="range" id="lineHeightRange" min="100" max="180" value="120">
-                  </label>
-                </div>
-                <div class="inline-controls">
-                  <label>Color
-                    <input type="color" id="fontColorInput" value="#ffffff">
-                  </label>
-                  <label class="inline">
-                    <input type="checkbox" id="neonGlowChk" checked>
-                    Neon Glow
-                  </label>
-                  <label>Margin
-                    <input type="range" id="textMarginRange" min="0" max="120" value="28">
-                  </label>
-                </div>
-
-                <div class="inline-controls" style="margin-top:6px;">
-                  <button id="applyOverlaysBtn" type="button">[COMPLETE MY PHOTO]</button>
-                  <button id="resetOverlaysBtn" type="button" class="secondary">Reset Overlays</button>
-                </div>
-                <div class="hint">“Complete My Photo” bakes the overlays into your working image. You can still crop again after.</div>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer">
-            Tip: You can toggle QR and Text independently. Fonts are loaded from Google Fonts on demand.
-          </div>
-        </div>
-      </div>
+      <!-- Overlay Modal Removed (integrated into wizard) -->
     </div>
 
     <div class="app-footer">
