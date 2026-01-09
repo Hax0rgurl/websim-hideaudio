@@ -14,6 +14,7 @@ import {
 } from "stego";
 import Cropper from "cropperjs";
 import { Gallery } from "gallery";
+import QRCode from "qrcode";
 
 // Initialize WebsimSocket
 const room = new WebsimSocket();
@@ -536,22 +537,27 @@ function placeByCorner(ctx, corner, elemW, elemH, marginPx) {
 // Render QR to an offscreen canvas
 async function makeQRCanvas(sidePx, url, opacity = 1) {
   const c = document.createElement('canvas');
-  c.width = sidePx;
+  // Initialize dimensions
+  c.width = sidePx; 
   c.height = sidePx;
-  // Use window.QRCode (UMD)
-  if (!window.QRCode) return c;
-  await new Promise((resolve, reject) => {
-    window.QRCode.toCanvas(
+  
+  try {
+    // Using import from esm.sh, supports promise return
+    await QRCode.toCanvas(
       c,
       url || 'https://hideaudio.on.websim.com/',
       {
         errorCorrectionLevel: 'M',
         margin: 0,
+        width: sidePx, // Force the QR to match the requested size exactly
         color: { dark: '#000000FF', light: '#FFFFFFFF' }
-      },
-      (err) => (err ? reject(err) : resolve())
+      }
     );
-  });
+  } catch (err) {
+    console.error("QR Generation failed", err);
+    return c; // Return empty canvas on failure
+  }
+
   if (opacity < 1) {
     const ctx = c.getContext('2d');
     const imgData = ctx.getImageData(0, 0, c.width, c.height);
